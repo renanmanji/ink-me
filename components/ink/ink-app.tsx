@@ -11,7 +11,10 @@ import { QuoteScreen } from './quote-screen'
 import { ValuesScreen } from './values-screen'
 
 const initialDraft: Draft = {
-  idea: 'Uma serpente mística envolta em peônias, simbolizando renascimento depois de um ano difícil.',
+  idea: 'Uma serpente envolvendo uma rosa aberta com espinhos sutis e gotas de orvalho, simbolizando renascimento e proteção.',
+  meaning: 'Superação de um ciclo desafiador no último ano, buscando um visual que transmita força e delicadeza ao mesmo tempo.',
+  elements: ['Serpente fluida', 'Rosa aberta', 'Escamas detalhadas'],
+  avoid: 'Sem caveiras, sem cores chapadas muito vibrantes',
   style: 'Fine line',
   place: 'Antebraço',
   size: 14,
@@ -30,13 +33,18 @@ export function InkApp() {
   const draftTitle = `${draft.style} no ${draft.place.toLowerCase()}`
 
   const startNew = () => {
-    setDraft({ ...initialDraft, idea: '' })
+    setDraft({ ...initialDraft, idea: '', meaning: '', elements: [], avoid: '' })
     setStep(0)
     navigate('criar')
   }
 
   const applyFlash = (flash: Flash) => {
-    setDraft({ idea: `Inspirada no flash "${flash.title}".`, style: flash.style, place: flash.place, size: flash.size })
+    setDraft({
+      idea: `Inspirada no flash "${flash.title}".`,
+      meaning: '',
+      elements: [],
+      avoid: '',
+      style: flash.style, place: flash.place, size: flash.size })
     setStep(1)
     navigate('criar')
   }

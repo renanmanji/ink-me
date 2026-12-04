@@ -1,6 +1,9 @@
-import { ArrowLeft, ArrowRight, Mail, Ruler } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Mail, NotebookPen, Ruler } from 'lucide-react'
 import { type Draft, brl, createSteps, estimate, places, styles } from '@/lib/ink-data'
-import { Chip, ScreenIntro } from './screen-intro'
+import { ConceptStep } from './concept-step'
+import { Chip } from './screen-intro'
+
+const stepTag = ['O conceito criativo', 'Anatomia e medidas', 'Linguagem visual', 'Ficha técnica', 'Estimativa']
 
 type Props = {
   draft: Draft
@@ -12,8 +15,8 @@ type Props = {
 
 const stepCopy = [
   {
-    title: 'O que essa tattoo significa para você?',
-    text: 'Pode ser uma memória, uma pessoa, um lugar ou só uma sensação. Escreva do seu jeito.',
+    title: 'Vamos tirar sua ideia do papel?',
+    text: 'Descreva sua visão com suas próprias palavras. O tatuador usará isso como ponto de partida para criar uma arte exclusiva e atemporal.',
   },
   { title: 'Onde ela vai viver?', text: 'Escolha a região e o tamanho real. A régua acompanha o caimento no corpo.' },
   { title: 'Que linguagem visual combina com ela?', text: 'Um ponto de partida — você pode ajustar depois com o artista.' },
@@ -25,55 +28,63 @@ export function CreateScreen({ draft, step, onStepChange, onDraftChange, onReque
   const quote = estimate(draft)
   const isLast = step === createSteps.length - 1
   const canAdvance = step !== 0 || draft.idea.trim().length > 0
+  const progress = Math.round(((step + 1) / createSteps.length) * 100)
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-      <ScreenIntro eyebrow="PROJETO NOVO · SEM PRESSA" title="Uma ideia, sua história." description="Comece pelo sentimento. A forma vem depois." />
-
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between font-mono text-label-sm uppercase">
-          <span className="text-on-surface-variant">
-            Etapa {step + 1}/{createSteps.length} — <b className="text-primary">{createSteps[step]}</b>
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2 font-mono text-label-sm uppercase">
+          <span className="font-bold text-primary">
+            Etapa {step + 1} de {createSteps.length} <span className="text-on-surface-variant">• {stepTag[step]}</span>
           </span>
-          <span className="text-outline">{Math.round(((step + 1) / createSteps.length) * 100)}%</span>
+          <span className="shrink-0 text-outline">{progress}% concluído</span>
         </div>
-        <div className="grid grid-cols-5 gap-1.5">
+        <div
+          className="h-1.5 overflow-hidden rounded-full bg-surface-container-high"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progress}
+          aria-label="Progresso do projeto"
+        >
+          <div className="h-full rounded-full bg-primary-container transition-all duration-500" style={{ width: `${progress}%` }} />
+        </div>
+        <ol className="-mx-1 flex gap-1 overflow-x-auto pb-1" aria-label="Etapas">
           {createSteps.map((label, index) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => (index === 0 || draft.idea.trim() ? onStepChange(index) : undefined)}
-              aria-label={`Ir para etapa ${index + 1}: ${label}`}
-              aria-current={index === step ? 'step' : undefined}
-              className={`h-2 rounded-full transition-colors ${index <= step ? 'bg-primary-container' : 'bg-surface-container-high'}`}
-            />
+            <li key={label} className="shrink-0">
+              <button
+                type="button"
+                onClick={() => (index === 0 || draft.idea.trim() ? onStepChange(index) : undefined)}
+                aria-current={index === step ? 'step' : undefined}
+                className={`rounded px-1 pb-1 font-mono text-label-sm transition-colors ${
+                  index === step
+                    ? 'border-b-2 border-primary font-bold text-primary'
+                    : index < step
+                      ? 'text-on-surface-variant hover:text-primary'
+                      : 'text-outline hover:text-on-surface-variant'
+                }`}
+              >
+                {index + 1}. {label}
+              </button>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
 
-      <section className="flex flex-col gap-4 rounded-xl bg-surface-container-lowest p-4 shadow-md md:p-6">
-        <div className="flex flex-col gap-1">
-          <h2 className="font-serif text-headline-sm font-semibold text-on-surface md:text-headline-md">{stepCopy[step].title}</h2>
-          <p className="text-body-sm text-on-surface-variant">{stepCopy[step].text}</p>
+      <header className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <h1 className="text-balance font-serif text-headline-md font-semibold leading-tight text-on-surface md:text-headline-lg">
+            {stepCopy[step].title}
+          </h1>
+          <p className="max-w-xl text-pretty text-body-md leading-relaxed text-on-surface-variant">{stepCopy[step].text}</p>
         </div>
+        <span className="mt-1 shrink-0 rotate-3 rounded border-2 border-primary/60 px-2 py-0.5 font-mono text-label-sm font-bold uppercase text-primary">
+          Caderno nº 04
+        </span>
+      </header>
 
-        {step === 0 && (
-          <div className="flex flex-col gap-2">
-            <label htmlFor="idea" className="font-mono text-label-sm font-bold uppercase text-primary">
-              Minha ideia, em poucas palavras
-            </label>
-            <textarea
-              id="idea"
-              rows={5}
-              value={draft.idea}
-              maxLength={280}
-              onChange={(event) => onDraftChange({ idea: event.target.value })}
-              placeholder="Ex.: quero guardar comigo a lembrança das tardes no jardim da minha avó..."
-              className="w-full resize-none rounded-lg border border-outline-variant/50 bg-surface-container-low p-4 text-body-md leading-relaxed text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-fixed"
-            />
-            <span className="self-end font-mono text-label-sm text-outline">{draft.idea.length}/280</span>
-          </div>
-        )}
+      <section className="flex flex-col gap-6 rounded-xl bg-surface-container-lowest p-4 shadow-md md:p-6">
+        {step === 0 && <ConceptStep draft={draft} onDraftChange={onDraftChange} />}
 
         {step === 1 && (
           <div className="flex flex-col gap-4">
@@ -132,6 +143,24 @@ export function CreateScreen({ draft, step, onStepChange, onDraftChange, onReque
               <dt className="font-mono text-label-sm uppercase text-outline">Ideia</dt>
               <dd className="text-body-sm leading-relaxed text-on-surface">{draft.idea}</dd>
             </div>
+            {draft.meaning.trim() && (
+              <div className="col-span-2 flex flex-col gap-0.5 rounded-lg bg-surface-container-low p-3 md:col-span-4">
+                <dt className="font-mono text-label-sm uppercase text-outline">Significado</dt>
+                <dd className="text-body-sm leading-relaxed text-on-surface">{draft.meaning}</dd>
+              </div>
+            )}
+            {draft.elements.length > 0 && (
+              <div className="col-span-2 flex flex-col gap-0.5 rounded-lg bg-surface-container-low p-3">
+                <dt className="font-mono text-label-sm uppercase text-outline">Elementos obrigatórios</dt>
+                <dd className="text-body-sm leading-relaxed text-on-surface">{draft.elements.join(', ')}</dd>
+              </div>
+            )}
+            {draft.avoid.trim() && (
+              <div className="col-span-2 flex flex-col gap-0.5 rounded-lg bg-surface-container-low p-3">
+                <dt className="font-mono text-label-sm uppercase text-outline">Evitar</dt>
+                <dd className="text-body-sm leading-relaxed text-on-surface">{draft.avoid}</dd>
+              </div>
+            )}
           </dl>
         )}
 
@@ -176,6 +205,21 @@ export function CreateScreen({ draft, step, onStepChange, onDraftChange, onReque
           )}
         </div>
       </section>
+
+      {step === 0 && (
+        <aside className="flex items-start gap-3 rounded-xl border border-dashed border-outline-variant bg-surface-container-low p-4 md:p-5">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-fixed text-primary">
+            <NotebookPen className="size-5" aria-hidden="true" />
+          </span>
+          <div className="flex flex-col gap-1">
+            <h2 className="font-serif text-headline-sm font-semibold text-on-surface">Nota do Studio de Criação</h2>
+            <p className="text-pretty text-body-sm leading-relaxed text-on-surface-variant">
+              Não se preocupe em ter tudo definido. Nossos artistas leem cada ficha com atenção e ajustam o conceito com você
+              antes do primeiro traço.
+            </p>
+          </div>
+        </aside>
+      )}
     </div>
   )
 }

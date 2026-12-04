@@ -5,6 +5,9 @@ export type BodyPlace = 'Antebraço' | 'Panturrilha' | 'Ombro' | 'Costas' | 'Cos
 
 export type Draft = {
   idea: string
+  meaning: string
+  elements: string[]
+  avoid: string
   style: TattooStyle
   place: BodyPlace
   size: number
