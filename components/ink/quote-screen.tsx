@@ -24,7 +24,7 @@ export function QuoteScreen({ draft }: Props) {
     `Nome: ${name}`,
     `Cidade: ${city}`,
     `Ideia: ${draft.idea || 'A definir'}`,
-    `Estilo: ${draft.style}`,
+    `Estilo: ${draft.style} · ${draft.color}`,
     `Local: ${draft.place} · ${draft.size}cm`,
     `Sessão estimada: ~${quote.hours}h`,
     `Faixa de referência: ${brl(quote.min)} — ${brl(quote.max)}`,

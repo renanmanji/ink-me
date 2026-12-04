@@ -1,5 +1,5 @@
 import { CircleHelp, Mail } from 'lucide-react'
-import { type Draft, brl, estimate, places, styles } from '@/lib/ink-data'
+import { type Draft, brl, estimate, inkColors, places, styles } from '@/lib/ink-data'
 import { Chip, ScreenIntro } from './screen-intro'
 
 type Props = {
@@ -29,13 +29,27 @@ export function ValuesScreen({ draft, onDraftChange, onRequestQuote }: Props) {
             </div>
           </fieldset>
           <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 font-mono text-label-sm font-bold uppercase text-primary">Local do corpo</legend>
+            <legend className="mb-2 font-mono text-label-sm font-bold uppercase text-primary">Cor da tinta</legend>
             <div className="flex flex-wrap gap-2">
-              {places.map((place) => (
-                <Chip key={place} label={place} selected={draft.place === place} onSelect={() => onDraftChange({ place })} />
+              {inkColors.map((ink) => (
+                <Chip key={ink.name} label={ink.name} selected={draft.color === ink.name} onSelect={() => onDraftChange({ color: ink.name })} />
               ))}
             </div>
           </fieldset>
+          <label className="flex flex-col gap-2">
+            <span className="font-mono text-label-sm font-bold uppercase text-primary">Local do corpo</span>
+            <select
+              value={draft.place}
+              onChange={(event) => onDraftChange({ place: event.target.value })}
+              className="rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2.5 text-body-sm text-on-surface focus:outline-2 focus:outline-primary"
+            >
+              {places.map((place) => (
+                <option key={place} value={place}>
+                  {place}
+                </option>
+              ))}
+            </select>
+          </label>
           <div className="flex flex-col gap-2">
             <label htmlFor="values-size" className="flex items-center justify-between font-mono text-label-sm font-bold uppercase text-primary">
               Tamanho <span className="text-label-lg">{draft.size} cm</span>
@@ -54,7 +68,7 @@ export function ValuesScreen({ draft, onDraftChange, onRequestQuote }: Props) {
 
         <aside className="relative flex flex-col gap-2 overflow-hidden rounded-xl bg-inverse-surface p-6 text-inverse-on-surface shadow-xl lg:sticky lg:top-24">
           <span className="font-mono text-label-sm font-bold uppercase tracking-wider text-primary-fixed">
-            {draft.style} · {draft.place}
+            {draft.style} · {draft.color} · {draft.place}
           </span>
           <strong className="font-serif text-headline-lg font-semibold text-surface-container-lowest" aria-live="polite">
             {brl(quote.min)} — {brl(quote.max)}

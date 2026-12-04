@@ -1,7 +1,8 @@
-import { ArrowLeft, ArrowRight, Mail, NotebookPen, Ruler } from 'lucide-react'
-import { type Draft, brl, createSteps, estimate, places, styles } from '@/lib/ink-data'
+import { ArrowLeft, ArrowRight, Mail, NotebookPen } from 'lucide-react'
+import { type Draft, brl, createSteps, estimate } from '@/lib/ink-data'
+import { AnatomyStep } from './anatomy-step'
 import { ConceptStep } from './concept-step'
-import { Chip } from './screen-intro'
+import { StyleStep } from './style-step'
 
 const stepTag = ['O conceito criativo', 'Anatomia e medidas', 'Linguagem visual', 'Ficha técnica', 'Estimativa']
 
@@ -86,50 +87,15 @@ export function CreateScreen({ draft, step, onStepChange, onDraftChange, onReque
       <section className="flex flex-col gap-6 rounded-xl bg-surface-container-lowest p-4 shadow-md md:p-6">
         {step === 0 && <ConceptStep draft={draft} onDraftChange={onDraftChange} />}
 
-        {step === 1 && (
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Local do corpo">
-              {places.map((place) => (
-                <Chip key={place} label={place} selected={draft.place === place} onSelect={() => onDraftChange({ place })} />
-              ))}
-            </div>
-            <div className="flex flex-col gap-2 rounded-lg bg-surface-container-low p-4">
-              <label htmlFor="size" className="flex items-center justify-between font-mono text-label-sm uppercase text-on-surface-variant">
-                <span className="flex items-center gap-1.5">
-                  <Ruler className="size-4 text-tertiary" aria-hidden="true" /> Tamanho real
-                </span>
-                <b className="text-label-lg text-primary">{draft.size} cm</b>
-              </label>
-              <input
-                id="size"
-                type="range"
-                min={4}
-                max={40}
-                value={draft.size}
-                onChange={(event) => onDraftChange({ size: Number(event.target.value) })}
-                className="w-full accent-primary-container"
-              />
-              <div className="flex justify-between font-mono text-label-sm text-outline" aria-hidden="true">
-                <span>4cm</span>
-                <span>20cm</span>
-                <span>40cm</span>
-              </div>
-            </div>
-          </div>
-        )}
+        {step === 1 && <AnatomyStep draft={draft} onDraftChange={onDraftChange} />}
 
-        {step === 2 && (
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Estilo artístico">
-            {styles.map((style) => (
-              <Chip key={style} label={style} selected={draft.style === style} onSelect={() => onDraftChange({ style })} />
-            ))}
-          </div>
-        )}
+        {step === 2 && <StyleStep draft={draft} onDraftChange={onDraftChange} />}
 
         {step === 3 && (
-          <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
+          <dl className="grid grid-cols-2 gap-2 md:grid-cols-4 [&>div:nth-child(5)]:col-span-2 md:[&>div:nth-child(5)]:col-span-4">
             {[
               ['Estilo', draft.style],
+              ['Cor', draft.color],
               ['Local', draft.place],
               ['Tamanho', `${draft.size} cm`],
               ['Sessão', `~${quote.hours}h`],
@@ -167,7 +133,7 @@ export function CreateScreen({ draft, step, onStepChange, onDraftChange, onReque
         {step === 4 && (
           <div className="flex flex-col gap-2 rounded-lg bg-inverse-surface p-5 text-inverse-on-surface">
             <span className="font-mono text-label-sm font-bold uppercase text-primary-fixed">
-              {draft.style} · {draft.place} · {draft.size}cm
+              {draft.style} · {draft.color} · {draft.place} · {draft.size}cm
             </span>
             <strong className="font-serif text-headline-lg font-semibold text-surface-container-lowest">
               {brl(quote.min)} — {brl(quote.max)}
