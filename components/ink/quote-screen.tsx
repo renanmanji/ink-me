@@ -3,20 +3,24 @@
 import { useState, type FormEvent } from 'react'
 import { CircleCheck, Send } from 'lucide-react'
 import { type Draft, brl, estimate } from '@/lib/ink-data'
+import { supabase } from '@/lib/supabase'
 import { ScreenIntro } from './screen-intro'
 
 type Props = {
   draft: Draft
+  projectId: string | null
 }
 
 const inputClass =
   'w-full rounded-lg border border-outline-variant/50 bg-surface-container-low px-4 py-3 text-body-md text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-fixed'
 
-export function QuoteScreen({ draft }: Props) {
+export function QuoteScreen({ draft, projectId }: Props) {
   const [name, setName] = useState('')
   const [city, setCity] = useState('')
   const [notes, setNotes] = useState('')
   const [shareUrl, setShareUrl] = useState<string | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
   const quote = estimate(draft)
 
   const sheet = [
@@ -33,9 +37,28 @@ export function QuoteScreen({ draft }: Props) {
     .filter(Boolean)
     .join('\n')
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    setSubmitting(true)
+    setSaveError(null)
+    const { error: insertError } = await supabase.from('quote_requests').insert({
+      project_id: projectId,
+      name,
+      city,
+      notes,
+      style: draft.style,
+      color: draft.color,
+      place: draft.place,
+      size: draft.size,
+      estimate_min: quote.min,
+      estimate_max: quote.max,
+      hours: quote.hours,
+    })
+    if (insertError) {
+      setSaveError('Não foi possível registrar sua ficha, mas você ainda pode enviá-la pelo WhatsApp.')
+    }
     setShareUrl(`https://wa.me/?text=${encodeURIComponent(sheet)}`)
+    setSubmitting(false)
   }
 
   return (
@@ -76,10 +99,16 @@ export function QuoteScreen({ draft }: Props) {
           </div>
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 self-start rounded-lg bg-primary-container px-6 py-3.5 font-mono text-label-lg font-bold uppercase tracking-wider text-on-primary shadow-md transition-all hover:-translate-y-0.5 hover:shadow-xl active:scale-95"
+            disabled={submitting}
+            className="inline-flex items-center justify-center gap-2 self-start rounded-lg bg-primary-container px-6 py-3.5 font-mono text-label-lg font-bold uppercase tracking-wider text-on-primary shadow-md transition-all hover:-translate-y-0.5 hover:shadow-xl active:scale-95 disabled:opacity-50"
           >
-            <Send className="size-5" aria-hidden="true" /> Gerar ficha
+            <Send className="size-5" aria-hidden="true" /> {submitting ? 'Preparando…' : 'Gerar ficha'}
           </button>
+          {saveError && (
+            <div role="alert" className="rounded-lg bg-error-container px-4 py-3 text-body-sm text-on-surface">
+              {saveError}
+            </div>
+          )}
           {shareUrl && (
             <div role="status" className="flex flex-col gap-2 rounded-lg bg-secondary-fixed p-4 text-on-secondary-fixed">
               <span className="flex items-center gap-2 font-mono text-label-md font-bold uppercase">

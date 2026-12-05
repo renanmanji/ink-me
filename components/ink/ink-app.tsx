@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { type Draft, type Flash, type Screen } from '@/lib/ink-data'
+import { supabase, projectToRow, type ProjectRow } from '@/lib/supabase'
 import { AppHeader } from './app-header'
 import { BottomNav } from './bottom-nav'
 import { CreateScreen } from './create-screen'
@@ -25,17 +26,58 @@ export function InkApp() {
   const [screen, setScreen] = useState<Screen>('inicio')
   const [draft, setDraft] = useState<Draft>(initialDraft)
   const [step, setStep] = useState(3)
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null)
+  const [savingProgress, setSavingProgress] = useState(false)
+
+  const draftTitle = `${draft.style} no ${draft.place.toLowerCase()}`
+
+  // Salva (ou atualiza) o rascunho atual no banco sempre que ele muda.
+  const persistProgress = useCallback(
+    async (currentDraft: Draft, currentStep: number) => {
+      const row = projectToRow({
+        title: `${currentDraft.style} no ${currentDraft.place.toLowerCase()}`,
+        idea: currentDraft.idea,
+        meaning: currentDraft.meaning,
+        elements: currentDraft.elements,
+        avoid: currentDraft.avoid,
+        style: currentDraft.style,
+        color: currentDraft.color,
+        place: currentDraft.place,
+        size: currentDraft.size,
+        step: currentStep,
+        image: '/flash-serpente.png',
+      })
+      setSavingProgress(true)
+      if (activeProjectId) {
+        await supabase.from('projects').update(row).eq('id', activeProjectId)
+      } else {
+        const { data } = await supabase.from('projects').insert(row).select('id').maybeSingle()
+        if (data?.id) setActiveProjectId(data.id)
+      }
+      setSavingProgress(false)
+    },
+    [activeProjectId],
+  )
+
+  // Debounce: evita uma gravação no banco a cada tecla digitada.
+  useEffect(() => {
+    if (screen !== 'criar') return
+    const timer = setTimeout(() => {
+      persistProgress(draft, step)
+    }, 800)
+    return () => clearTimeout(timer)
+  }, [draft, step, screen, persistProgress])
 
   const navigate = (next: Screen) => {
     setScreen(next)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const updateDraft = (patch: Partial<Draft>) => setDraft((current) => ({ ...current, ...patch }))
-  const draftTitle = `${draft.style} no ${draft.place.toLowerCase()}`
 
   const startNew = () => {
     setDraft({ ...initialDraft, idea: '', meaning: '', elements: [], avoid: '' })
     setStep(0)
+    setActiveProjectId(null)
     navigate('criar')
   }
 
@@ -51,6 +93,23 @@ export function InkApp() {
       size: flash.size,
     })
     setStep(1)
+    setActiveProjectId(null)
+    navigate('criar')
+  }
+
+  const openProject = (project: ProjectRow) => {
+    setDraft({
+      idea: project.idea,
+      meaning: project.meaning,
+      elements: Array.isArray(project.elements) ? project.elements : [],
+      avoid: project.avoid,
+      style: project.style as Draft['style'],
+      color: project.color as Draft['color'],
+      place: project.place,
+      size: Number(project.size),
+    })
+    setStep(project.step)
+    setActiveProjectId(project.id)
     navigate('criar')
   }
 
@@ -73,7 +132,14 @@ export function InkApp() {
             />
           )}
           {screen === 'projetos' && (
-            <ProjectsScreen draftTitle={draftTitle} step={step} onOpen={() => navigate('criar')} onNew={startNew} />
+            <ProjectsScreen
+              draft={draft}
+              draftTitle={draftTitle}
+              step={step}
+              onOpen={() => navigate('criar')}
+              onNew={startNew}
+              onOpenProject={openProject}
+            />
           )}
           {screen === 'criar' && (
             <CreateScreen
@@ -87,7 +153,7 @@ export function InkApp() {
           {screen === 'valores' && (
             <ValuesScreen draft={draft} onDraftChange={updateDraft} onRequestQuote={() => navigate('orcar')} />
           )}
-          {screen === 'orcar' && <QuoteScreen draft={draft} />}
+          {screen === 'orcar' && <QuoteScreen draft={draft} projectId={activeProjectId} />}
         </div>
       </main>
       <BottomNav screen={screen} onNavigate={handleNav} />
