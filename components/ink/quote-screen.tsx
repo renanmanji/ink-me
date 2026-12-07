@@ -17,7 +17,7 @@ const inputClass =
 
 export function QuoteScreen({ draft, projectId }: Props) {
   const { user } = useAuth()
-  const [name, setName] = useState(user?.email ? name : '')
+  const [name, setName] = useState('')
   const [city, setCity] = useState('')
   const [notes, setNotes] = useState('')
   const [shareUrl, setShareUrl] = useState<string | null>(null)
