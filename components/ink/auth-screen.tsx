@@ -1,14 +1,16 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { Feather, LogIn, UserPlus } from 'lucide-react'
+import { Feather, LogIn, TriangleAlert, UserPlus } from 'lucide-react'
 import { useAuth } from './auth-context'
+import { getSupabase } from '@/lib/supabase'
 
 const inputClass =
   'w-full rounded-lg border border-outline-variant/50 bg-surface-container-low px-4 py-3 text-body-md text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-fixed'
 
 export function AuthScreen() {
   const { signIn, signUp } = useAuth()
+  const dbReady = getSupabase() !== null
   const [mode, setMode] = useState<'login' | 'cadastro'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -44,6 +46,15 @@ export function AuthScreen() {
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-xl bg-surface-container-lowest p-4 shadow-md md:p-6">
+        {!dbReady && (
+          <div role="alert" className="flex items-start gap-2 rounded-lg bg-error-container px-4 py-3 text-body-sm text-on-error-container">
+            <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+            <span>
+              O banco de dados não está conectado a este projeto agora. Conecte o Supabase nas configurações do
+              projeto (ou publique novamente) para que o login e o cadastro funcionem.
+            </span>
+          </div>
+        )}
         <div className="flex flex-col gap-1.5">
           <label htmlFor="auth-email" className="font-mono text-label-sm font-bold uppercase text-primary">
             E-mail
