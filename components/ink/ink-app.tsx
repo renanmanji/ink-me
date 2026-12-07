@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { type Draft, type Flash, type Screen } from '@/lib/ink-data'
-import { supabase, projectToRow, type ProjectRow } from '@/lib/supabase'
+import { projectToRow, getSupabase, type ProjectRow } from '@/lib/supabase'
+import { useAuth } from './auth-context'
+import { AuthScreen } from './auth-screen'
 import { AppHeader } from './app-header'
 import { BottomNav } from './bottom-nav'
 import { CreateScreen } from './create-screen'
@@ -23,6 +25,7 @@ const initialDraft: Draft = {
 }
 
 export function InkApp() {
+  const { user, loading, signOut } = useAuth()
   const [screen, setScreen] = useState<Screen>('inicio')
   const [draft, setDraft] = useState<Draft>(initialDraft)
   const [step, setStep] = useState(3)
@@ -31,9 +34,31 @@ export function InkApp() {
 
   const draftTitle = `${draft.style} no ${draft.place.toLowerCase()}`
 
+  if (loading) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-surface" aria-busy="true">
+        <span className="size-8 animate-spin rounded-full border-4 border-surface-container-high border-t-primary-container" />
+      </div>
+    )
+  }
+
+  if (!user) {
+    return (
+      <div className="flex min-h-dvh flex-col bg-surface">
+        <main className="flex w-full flex-1 flex-col px-4 pt-20 pb-10">
+          <div className="mx-auto w-full max-w-6xl">
+            <AuthScreen />
+          </div>
+        </main>
+      </div>
+    )
+  }
+
   // Salva (ou atualiza) o rascunho atual no banco sempre que ele muda.
   const persistProgress = useCallback(
     async (currentDraft: Draft, currentStep: number) => {
+      const client = getSupabase()
+      if (!client) return
       const row = projectToRow({
         title: `${currentDraft.style} no ${currentDraft.place.toLowerCase()}`,
         idea: currentDraft.idea,
@@ -49,15 +74,24 @@ export function InkApp() {
       })
       setSavingProgress(true)
       if (activeProjectId) {
-        await supabase.from('projects').update(row).eq('id', activeProjectId)
+        await client.from('projects').update(row).eq('id', activeProjectId)
       } else {
-        const { data } = await supabase.from('projects').insert(row).select('id').maybeSingle()
+        const { data } = await client.from('projects').insert(row).select('id').maybeSingle()
         if (data?.id) setActiveProjectId(data.id)
       }
       setSavingProgress(false)
     },
     [activeProjectId],
   )
+
+  // Ao sair, limpa o estado local para não vazar dados entre contas.
+  const handleSignOut = async () => {
+    await signOut()
+    setScreen('inicio')
+    setDraft(initialDraft)
+    setStep(3)
+    setActiveProjectId(null)
+  }
 
   // Debounce: evita uma gravação no banco a cada tecla digitada.
   useEffect(() => {
@@ -117,7 +151,7 @@ export function InkApp() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface">
-      <AppHeader screen={screen} onNavigate={handleNav} />
+      <AppHeader screen={screen} onNavigate={handleNav} user={user} onSignOut={handleSignOut} />
       <main className="relative flex w-full flex-1 flex-col pb-24 pt-16 md:pb-12">
         <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pb-10 pt-4 md:px-8 md:pt-8">
           {screen === 'inicio' && (

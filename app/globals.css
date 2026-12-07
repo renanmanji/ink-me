@@ -26,6 +26,8 @@
   --tertiary: #75514c;
   --inverse-surface: #32302e;
   --inverse-on-surface: #f6f0ec;
+  --error-container: #ffdad6;
+  --on-error-container: #410002;
 
   --background: var(--surface);
   --foreground: var(--on-surface);
@@ -90,6 +92,8 @@
   --color-tertiary: var(--tertiary);
   --color-inverse-surface: var(--inverse-surface);
   --color-inverse-on-surface: var(--inverse-on-surface);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
 
   --text-label-sm: 10px;
   --text-label-sm--line-height: 14px;

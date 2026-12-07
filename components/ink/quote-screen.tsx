@@ -3,7 +3,8 @@
 import { useState, type FormEvent } from 'react'
 import { CircleCheck, Send } from 'lucide-react'
 import { type Draft, brl, estimate } from '@/lib/ink-data'
-import { supabase } from '@/lib/supabase'
+import { getSupabase } from '@/lib/supabase'
+import { useAuth } from './auth-context'
 import { ScreenIntro } from './screen-intro'
 
 type Props = {
@@ -15,7 +16,8 @@ const inputClass =
   'w-full rounded-lg border border-outline-variant/50 bg-surface-container-low px-4 py-3 text-body-md text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-fixed'
 
 export function QuoteScreen({ draft, projectId }: Props) {
-  const [name, setName] = useState('')
+  const { user } = useAuth()
+  const [name, setName] = useState(user?.email ? name : '')
   const [city, setCity] = useState('')
   const [notes, setNotes] = useState('')
   const [shareUrl, setShareUrl] = useState<string | null>(null)
@@ -41,8 +43,11 @@ export function QuoteScreen({ draft, projectId }: Props) {
     event.preventDefault()
     setSubmitting(true)
     setSaveError(null)
-    const { error: insertError } = await supabase.from('quote_requests').insert({
+    const client = getSupabase()
+    if (client) {
+      const { error: insertError } = await client.from('quote_requests').insert({
       project_id: projectId,
+      user_id: user?.id ?? null,
       name,
       city,
       notes,
@@ -53,9 +58,10 @@ export function QuoteScreen({ draft, projectId }: Props) {
       estimate_min: quote.min,
       estimate_max: quote.max,
       hours: quote.hours,
-    })
-    if (insertError) {
-      setSaveError('Não foi possível registrar sua ficha, mas você ainda pode enviá-la pelo WhatsApp.')
+      })
+      if (insertError) {
+        setSaveError('Não foi possível registrar sua ficha, mas você ainda pode enviá-la pelo WhatsApp.')
+      }
     }
     setShareUrl(`https://wa.me/?text=${encodeURIComponent(sheet)}`)
     setSubmitting(false)

@@ -4,7 +4,8 @@ import { useCallback, useEffect, useState } from 'react'
 import Image from 'next/image'
 import { ChevronRight, Plus, Trash2 } from 'lucide-react'
 import { type Draft, createSteps } from '@/lib/ink-data'
-import { supabase, projectToRow, type ProjectRow } from '@/lib/supabase'
+import { projectToRow, getSupabase, type ProjectRow } from '@/lib/supabase'
+import { useAuth } from './auth-context'
 import { ScreenIntro } from './screen-intro'
 
 type Props = {
@@ -30,17 +31,26 @@ function timeAgo(iso: string) {
 }
 
 export function ProjectsScreen({ draft, draftTitle, step, onOpen, onNew, onOpenProject }: Props) {
+  const { user } = useAuth()
   const [projects, setProjects] = useState<ProjectRow[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  const db = getSupabase()
 
   const load = useCallback(async () => {
+    const client = getSupabase()
+    if (!client || !user) {
+      setProjects([])
+      setLoading(false)
+      return
+    }
     setLoading(true)
     setError(null)
-    const { data, error: fetchError } = await supabase
+    const { data, error: fetchError } = await client
       .from('projects')
       .select('*')
+      .eq('user_id', user.id)
       .order('updated_at', { ascending: false })
       .limit(50)
     if (fetchError) {
@@ -53,10 +63,12 @@ export function ProjectsScreen({ draft, draftTitle, step, onOpen, onNew, onOpenP
   }, [])
 
   useEffect(() => {
-    load()
-  }, [load])
+    if (user) load()
+  }, [load, user])
 
   const saveCurrent = async () => {
+    const client = getSupabase()
+    if (!client) return
     setSaving(true)
     setError(null)
     const row = projectToRow({
@@ -72,7 +84,7 @@ export function ProjectsScreen({ draft, draftTitle, step, onOpen, onNew, onOpenP
       step,
       image: flashImages[0],
     })
-    const { error: insertError } = await supabase.from('projects').insert(row)
+    const { error: insertError } = await client.from('projects').insert({ ...row, user_id: user?.id ?? null })
     if (insertError) {
       setError('Não foi possível salvar o projeto.')
     } else {
@@ -82,8 +94,10 @@ export function ProjectsScreen({ draft, draftTitle, step, onOpen, onNew, onOpenP
   }
 
   const removeProject = async (id: string) => {
+    const client = getSupabase()
+    if (!client) return
     setProjects((current) => current.filter((project) => project.id !== id))
-    const { error: deleteError } = await supabase.from('projects').delete().eq('id', id)
+    const { error: deleteError } = await client.from('projects').delete().eq('id', id)
     if (deleteError) {
       setError('Não foi possível excluir o projeto.')
       await load()

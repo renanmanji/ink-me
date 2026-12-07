@@ -1,13 +1,16 @@
-import { Feather } from 'lucide-react'
+import { Feather, LogOut } from 'lucide-react'
 import { type Screen, screenTitles } from '@/lib/ink-data'
+import type { User } from '@supabase/supabase-js'
 import { navItems } from './nav-items'
 
 type Props = {
   screen: Screen
   onNavigate: (screen: Screen) => void
+  user: User
+  onSignOut: () => void
 }
 
-export function AppHeader({ screen, onNavigate }: Props) {
+export function AppHeader({ screen, onNavigate, user, onSignOut }: Props) {
   return (
     <header className="pt-safe fixed top-0 z-50 w-full bg-surface/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-8">
@@ -60,18 +63,23 @@ export function AppHeader({ screen, onNavigate }: Props) {
           <span className="hidden max-w-32 truncate font-serif text-headline-sm font-semibold text-on-surface min-[400px]:inline md:hidden">
             {screenTitles[screen]}
           </span>
-          <span className="relative flex items-center justify-center rounded-full bg-surface-container-high/60 p-1">
+          <div className="group relative flex items-center">
             <span
-              className="flex size-8 items-center justify-center rounded-full bg-inverse-surface font-serif text-sm font-semibold text-inverse-on-surface"
-              aria-label="Perfil de Marina"
+              className="flex size-8 items-center justify-center rounded-full bg-inverse-surface font-serif text-sm font-semibold uppercase text-inverse-on-surface"
+              title={user.email ?? 'Conta'}
             >
-              M
+              {(user.email?.[0] ?? 'I').toUpperCase()}
             </span>
-            <span className="absolute -right-0.5 -top-0.5 flex size-3" aria-hidden="true">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary-container opacity-75" />
-              <span className="relative inline-flex size-3 rounded-full border-2 border-surface bg-primary-container" />
-            </span>
-          </span>
+            <button
+              type="button"
+              onClick={onSignOut}
+              aria-label="Sair da conta"
+              title="Sair"
+              className="ml-1 flex size-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container hover:text-primary"
+            >
+              <LogOut className="size-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </header>
