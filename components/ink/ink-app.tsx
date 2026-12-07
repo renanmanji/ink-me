@@ -5,6 +5,7 @@ import { type Draft, type Flash, type Screen } from '@/lib/ink-data'
 import { projectToRow, getSupabase, type ProjectRow } from '@/lib/supabase'
 import { useAuth } from './auth-context'
 import { AuthScreen } from './auth-screen'
+import { ClientsScreen } from './clients-screen'
 import { AppHeader } from './app-header'
 import { BottomNav } from './bottom-nav'
 import { CreateScreen } from './create-screen'
@@ -25,7 +26,7 @@ const initialDraft: Draft = {
 }
 
 export function InkApp() {
-  const { user, loading, signOut } = useAuth()
+  const { user, loading, signOut, profile } = useAuth()
   const [screen, setScreen] = useState<Screen>('inicio')
   const [draft, setDraft] = useState<Draft>(initialDraft)
   const [step, setStep] = useState(3)
@@ -154,8 +155,11 @@ export function InkApp() {
       <AppHeader screen={screen} onNavigate={handleNav} user={user} onSignOut={handleSignOut} />
       <main className="relative flex w-full flex-1 flex-col pb-24 pt-16 md:pb-12">
         <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pb-10 pt-4 md:px-8 md:pt-8">
-          {screen === 'inicio' && (
-            <HomeScreen
+          {profile?.role === 'cliente' ? (
+            <ClientsScreen />
+          ) : (
+            screen === 'inicio' && (
+              <HomeScreen
               draft={draft}
               draftTitle={draftTitle}
               step={step}
@@ -164,6 +168,7 @@ export function InkApp() {
               onExplore={() => document.getElementById('flash')?.scrollIntoView({ behavior: 'smooth' })}
               onUseFlash={applyFlash}
             />
+            )
           )}
           {screen === 'projetos' && (
             <ProjectsScreen

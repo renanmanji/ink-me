@@ -8,10 +8,21 @@ import { getSupabase } from '@/lib/supabase'
 const inputClass =
   'w-full rounded-lg border border-outline-variant/50 bg-surface-container-low px-4 py-3 text-body-md text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-fixed'
 
+const slugify = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+
 export function AuthScreen() {
   const { signIn, signUp } = useAuth()
   const dbReady = getSupabase() !== null
   const [mode, setMode] = useState<'login' | 'cadastro'>('login')
+  const [role, setRole] = useState<'admin' | 'cliente'>('admin')
+  const [displayName, setDisplayName] = useState('')
+  const [studioSlug, setStudioSlug] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -23,9 +34,20 @@ export function AuthScreen() {
     setBusy(true)
     setError(null)
     setNotice(null)
-    const result = mode === 'login' ? await signIn(email, password) : await signUp(email, password)
-    if (result.error) setError(result.error)
-    if (mode === 'cadastro' && !result.error) setNotice('Conta criada! Bem-vindo(a) ao seu caderno de tattoos.')
+    if (mode === 'login') {
+      const result = await signIn(email, password)
+      if (result.error) setError(result.error)
+    } else {
+      if (role === 'admin' && !slugify(studioSlug)) {
+        setError('Escolha um nome para a página do seu estúdio.')
+        setBusy(false)
+        return
+      }
+      const result = await signUp(email, password, role, displayName || email.split('@')[0], slugify(studioSlug))
+      if (result.error) setError(result.error)
+      else if (role === 'admin') setNotice('Conta criada! Sua página de estúdio está pronta.')
+      else setNotice('Conta criada! Bem-vindo(a).')
+    }
     setBusy(false)
   }
 
@@ -36,12 +58,14 @@ export function AuthScreen() {
           <Feather className="size-7" aria-hidden="true" />
         </span>
         <h1 className="font-serif text-headline-lg font-semibold text-on-surface">
-          {mode === 'login' ? 'Bem-vindo(a) de volta' : 'Crie seu caderno'}
+          {mode === 'login' ? 'Bem-vindo(a) de volta' : 'Crie sua conta'}
         </h1>
         <p className="max-w-sm text-body-md leading-relaxed text-on-surface-variant">
           {mode === 'login'
             ? 'Entre para acessar seus projetos de tatuagem guardados.'
-            : 'Crie uma conta para guardar suas ideias com segurança.'}
+            : role === 'admin'
+              ? 'Administradores gerenciam a própria página e cadastram seus clientes.'
+              : 'Clientes acessam a página do seu estúdio para acompanhar orçamentos.'}
         </p>
       </div>
 
@@ -53,6 +77,67 @@ export function AuthScreen() {
               O banco de dados não está conectado a este projeto agora. Conecte o Supabase nas configurações do
               projeto (ou publique novamente) para que o login e o cadastro funcionem.
             </span>
+          </div>
+        )}
+        {mode === 'cadastro' && (
+          <fieldset className="flex flex-col gap-1.5">
+            <legend className="font-mono text-label-sm font-bold uppercase text-primary">Tipo de conta</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {(
+                [
+                  { value: 'admin', label: 'Administrador', hint: 'Tenho um estúdio' },
+                  { value: 'cliente', label: 'Cliente', hint: 'Quero acompanhar' },
+                ] as const
+              ).map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setRole(option.value)}
+                  aria-pressed={role === option.value}
+                  className={`flex flex-col rounded-lg border-2 px-3 py-2.5 text-left transition-all ${
+                    role === option.value
+                      ? 'border-primary bg-primary-fixed/40'
+                      : 'border-outline-variant/50 hover:border-outline'
+                  }`}
+                >
+                  <span className="font-mono text-label-md font-bold uppercase text-on-surface">{option.label}</span>
+                  <span className="text-body-sm text-on-surface-variant">{option.hint}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        {mode === 'cadastro' && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="auth-name" className="font-mono text-label-sm font-bold uppercase text-primary">
+              Seu nome {role === 'admin' ? '(ou do estúdio)' : ''}
+            </label>
+            <input
+              id="auth-name"
+              required
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              className={inputClass}
+              placeholder={role === 'admin' ? 'Studio Tinta Viva' : 'Marina Costa'}
+            />
+          </div>
+        )}
+        {mode === 'cadastro' && role === 'admin' && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="auth-slug" className="font-mono text-label-sm font-bold uppercase text-primary">
+              Código da sua página (seus clientes usam)
+            </label>
+            <div className="flex items-center gap-2">
+              <input
+                id="auth-slug"
+                required
+                value={studioSlug}
+                onChange={(e) => setStudioSlug(slugify(e.target.value))}
+                className={inputClass}
+                placeholder="tinta-viva"
+              />
+              <span className="shrink-0 font-mono text-label-sm text-outline">.inkme.app</span>
+            </div>
           </div>
         )}
         <div className="flex flex-col gap-1.5">
