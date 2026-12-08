@@ -35,27 +35,6 @@ export function InkApp() {
 
   const draftTitle = `${draft.style} no ${draft.place.toLowerCase()}`
 
-  if (loading) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center bg-surface" aria-busy="true">
-        <span className="size-8 animate-spin rounded-full border-4 border-surface-container-high border-t-primary-container" />
-      </div>
-    )
-  }
-
-  if (!user) {
-    return (
-      <div className="flex min-h-dvh flex-col bg-surface">
-        <main className="flex w-full flex-1 flex-col px-4 pt-20 pb-10">
-          <div className="mx-auto w-full max-w-6xl">
-            <AuthScreen />
-          </div>
-        </main>
-      </div>
-    )
-  }
-
-  // Salva (ou atualiza) o rascunho atual no banco sempre que ele muda.
   const persistProgress = useCallback(
     async (currentDraft: Draft, currentStep: number) => {
       const client = getSupabase()
@@ -85,6 +64,34 @@ export function InkApp() {
     [activeProjectId],
   )
 
+  useEffect(() => {
+    if (screen !== 'criar' || !user) return
+    const timer = setTimeout(() => {
+      persistProgress(draft, step)
+    }, 800)
+    return () => clearTimeout(timer)
+  }, [draft, step, screen, user, persistProgress])
+
+  if (loading) {
+    return (
+      <div className="flex min-h-dvh items-center justify-center bg-surface" aria-busy="true">
+        <span className="size-8 animate-spin rounded-full border-4 border-surface-container-high border-t-primary-container" />
+      </div>
+    )
+  }
+
+  if (!user) {
+    return (
+      <div className="flex min-h-dvh flex-col bg-surface">
+        <main className="flex w-full flex-1 flex-col px-4 pt-20 pb-10">
+          <div className="mx-auto w-full max-w-6xl">
+            <AuthScreen />
+          </div>
+        </main>
+      </div>
+    )
+  }
+
   // Ao sair, limpa o estado local para não vazar dados entre contas.
   const handleSignOut = async () => {
     await signOut()
@@ -93,15 +100,6 @@ export function InkApp() {
     setStep(3)
     setActiveProjectId(null)
   }
-
-  // Debounce: evita uma gravação no banco a cada tecla digitada.
-  useEffect(() => {
-    if (screen !== 'criar') return
-    const timer = setTimeout(() => {
-      persistProgress(draft, step)
-    }, 800)
-    return () => clearTimeout(timer)
-  }, [draft, step, screen, persistProgress])
 
   const navigate = (next: Screen) => {
     setScreen(next)

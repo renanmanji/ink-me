@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Building2, CircleCheck, Send } from 'lucide-react'
 import { brl } from '@/lib/ink-data'
 import { getSupabase, type QuoteRequestRow } from '@/lib/supabase'
@@ -159,4 +159,6 @@ function slugifyStub(value: string) {
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/(^-|-$)/g, '')
 }

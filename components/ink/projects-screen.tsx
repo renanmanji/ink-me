@@ -36,8 +36,6 @@ export function ProjectsScreen({ draft, draftTitle, step, onOpen, onNew, onOpenP
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const db = getSupabase()
-
   const load = useCallback(async () => {
     const client = getSupabase()
     if (!client || !user) {
@@ -60,7 +58,7 @@ export function ProjectsScreen({ draft, draftTitle, step, onOpen, onNew, onOpenP
       setProjects(data ?? [])
     }
     setLoading(false)
-  }, [])
+  }, [user])
 
   useEffect(() => {
     if (user) load()
