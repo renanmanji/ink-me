@@ -48,10 +48,54 @@ export type QuoteRequestRow = {
   color: string
   place: string
   size: number
-  estimate_min: number
-  estimate_max: number
+  estimate_min: number | null
+  estimate_max: number | null
   hours: number
+  status: 'Enviada' | 'Em análise' | 'Respondida'
+  manual_review: boolean
+  recipient_id: string | null
+  briefing: string
+  reference_count: number
+  availability: string
   created_at: string
+}
+
+export type QuoteRuleRow = {
+  id: string
+  artist_id: string
+  style: string
+  size_min_cm: number
+  size_max_cm: number
+  price_min: number
+  price_max: number
+  place: string | null
+  complexity: 'simples' | 'media' | 'complexa' | 'qualquer'
+  color_mode: 'preto_e_cinza' | 'colorido' | 'qualquer'
+  manual_review_only: boolean
+  active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export type ProjectReferenceRow = {
+  id: string
+  project_id: string
+  owner_id: string
+  storage_path: string
+  sort_order: number
+  note: string
+  traits: string[]
+  created_at: string
+}
+
+export type BriefingRow = {
+  id: string
+  project_id: string
+  owner_id: string
+  prompt: string
+  notes: string
+  created_at: string
+  updated_at: string
 }
 
 export function projectToRow(project: {
