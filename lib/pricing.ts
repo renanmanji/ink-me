@@ -11,6 +11,8 @@ export type ArtistEstimate = {
   artistName: string
   min: number
   max: number
+  hoursMin: number
+  hoursMax: number
   criteria: string[]
   ruleId: string
 }
@@ -77,7 +79,16 @@ export function computeEstimates(
       rule.complexity === 'qualquer' ? 'Complexidade qualquer' : `Complexidade ${rule.complexity}`,
       rule.color_mode === 'qualquer' ? 'Qualquer cor' : rule.color_mode === 'colorido' ? 'Colorido' : 'Preto e cinza',
     ]
-    estimates.push({ artistId: rule.artist_id, artistName, min, max, criteria, ruleId: rule.id })
+    estimates.push({
+      artistId: rule.artist_id,
+      artistName,
+      min,
+      max,
+      hoursMin: Number(rule.hours_min),
+      hoursMax: Number(rule.hours_max),
+      criteria,
+      ruleId: rule.id,
+    })
     seenArtists.add(rule.artist_id)
   }
 

@@ -17,6 +17,8 @@ type RuleForm = {
   size_max_cm: string
   price_min: string
   price_max: string
+  hours_min: string
+  hours_max: string
   place: string
   complexity: 'qualquer' | 'simples' | 'media' | 'complexa'
   color_mode: 'qualquer' | 'preto_e_cinza' | 'colorido'
@@ -31,6 +33,8 @@ const emptyForm: RuleForm = {
   size_max_cm: '15',
   price_min: '250',
   price_max: '600',
+  hours_min: '1',
+  hours_max: '2',
   place: '',
   complexity: 'qualquer',
   color_mode: 'qualquer',
@@ -74,20 +78,21 @@ export function RulesScreen() {
     const sizeMax = Number(candidate.size_max_cm)
     const priceMin = Number(candidate.price_min)
     const priceMax = Number(candidate.price_max)
+    const hoursMin = Number(candidate.hours_min)
+    const hoursMax = Number(candidate.hours_max)
     if (!sizeMin || sizeMin <= 0) return 'Informe o tamanho mínimo em cm.'
     if (sizeMax < sizeMin) return 'O tamanho máximo deve ser maior ou igual ao mínimo.'
     if (!priceMin || priceMin <= 0) return 'Informe o valor mínimo em reais.'
     if (priceMax < priceMin) return 'O valor máximo deve ser maior ou igual ao mínimo.'
+    if (!hoursMin || hoursMin <= 0) return 'Informe o tempo mínimo de trabalho.'
+    if (hoursMax < hoursMin) return 'O tempo máximo deve ser maior ou igual ao mínimo.'
     for (const existing of rules) {
       if (existing.id === candidate.id || !existing.active) continue
       if (existing.style !== candidate.style) continue
       if (existing.place && candidate.place && existing.place !== candidate.place) continue
       const overlaps = Number(existing.size_min_cm) <= sizeMax && Number(existing.size_max_cm) >= sizeMin
       if (overlaps) {
-        const samePrice = Number(existing.price_min) === priceMin && Number(existing.price_max) === priceMax
-        if (!samePrice) {
-          return `Regra conflitante: "${existing.style}" já cobre ${existing.size_min_cm}–${existing.size_max_cm} cm com faixa diferente.`
-        }
+        return `Sobreposição: "${existing.style}" já cobre ${existing.size_min_cm}–${existing.size_max_cm} cm. O cliente poderia receber duas faixas diferentes para o mesmo pedido.`
       }
     }
     return null
@@ -109,6 +114,8 @@ export function RulesScreen() {
       size_max_cm: Number(form.size_max_cm),
       price_min: Number(form.price_min),
       price_max: Number(form.price_max),
+      hours_min: Number(form.hours_min),
+      hours_max: Number(form.hours_max),
       place: form.place || null,
       complexity: form.complexity,
       color_mode: form.color_mode,
@@ -209,6 +216,14 @@ export function RulesScreen() {
               <input type="number" min="1" step="10" required value={form.price_max} onChange={(e) => setForm({ ...form, price_max: e.target.value })} className={inputClass} />
             </label>
             <label className="flex flex-col gap-1 text-body-sm text-on-surface-variant">
+              Tempo mínimo de trabalho
+              <input type="number" min="0.5" step="0.5" required value={form.hours_min} onChange={(e) => setForm({ ...form, hours_min: e.target.value })} className={inputClass} />
+            </label>
+            <label className="flex flex-col gap-1 text-body-sm text-on-surface-variant">
+              Tempo máximo de trabalho
+              <input type="number" min="0.5" step="0.5" required value={form.hours_max} onChange={(e) => setForm({ ...form, hours_max: e.target.value })} className={inputClass} />
+            </label>
+            <label className="flex flex-col gap-1 text-body-sm text-on-surface-variant">
               Complexidade
               <select value={form.complexity} onChange={(e) => setForm({ ...form, complexity: e.target.value as RuleForm['complexity'] })} className={inputClass}>
                 <option value="qualquer">Qualquer</option>
@@ -270,7 +285,7 @@ export function RulesScreen() {
                   </span>
                   <span className="font-mono text-label-sm text-on-surface-variant">
                     {rule.place ?? 'Qualquer região'} · {rule.complexity} · {rule.color_mode.replace('_', ' ')}
-                    {rule.manual_review_only ? ' · só avaliação manual' : ''}
+                    {rule.manual_review_only ? ' · só avaliação manual' : ` · ${Number(rule.hours_min)}–${Number(rule.hours_max)}h`}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -281,7 +296,7 @@ export function RulesScreen() {
                   )}
                   <button
                     type="button"
-                    onClick={() => setForm({ ...rule, size_min_cm: String(rule.size_min_cm), size_max_cm: String(rule.size_max_cm), price_min: String(rule.price_min), price_max: String(rule.price_max), place: rule.place ?? '' })}
+                    onClick={() => setForm({ ...rule, size_min_cm: String(rule.size_min_cm), size_max_cm: String(rule.size_max_cm), price_min: String(rule.price_min), price_max: String(rule.price_max), hours_min: String(rule.hours_min), hours_max: String(rule.hours_max), place: rule.place ?? '' })}
                     className="rounded-lg border border-outline-variant/40 px-3 py-1.5 font-mono text-label-sm uppercase text-on-surface-variant hover:bg-surface-container"
                   >
                     Editar
@@ -332,8 +347,13 @@ export function RulesScreen() {
                   {request.manual_review || request.estimate_min === null ? (
                     <span className="font-mono text-label-sm text-on-surface-variant">avaliação manual</span>
                   ) : (
-                    <span className="font-mono text-label-md font-bold text-primary">
+                    <span className="text-right font-mono text-label-md font-bold text-primary">
                       {brl(Number(request.estimate_min))} — {brl(Number(request.estimate_max))}
+                      {request.duration_min !== null && request.duration_max !== null && (
+                        <span className="block font-mono text-label-sm text-on-surface-variant">
+                          ~{Number(request.duration_min)}–{Number(request.duration_max)}h
+                        </span>
+                      )}
                     </span>
                   )}
                   {request.status !== 'Respondida' && (
