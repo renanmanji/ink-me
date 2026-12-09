@@ -12,7 +12,7 @@ type Props = {
   projectId: string | null
   references: { note: string; traits: string[] }[]
   onBack: () => void
-  onContinue: () => void
+  onContinue: (prompt: string) => void
 }
 
 export function BriefingScreen({ draft, projectId, references, onBack, onContinue }: Props) {
@@ -166,7 +166,7 @@ export function BriefingScreen({ draft, projectId, references, onBack, onContinu
         <button
           type="button"
           onClick={() => {
-            save(prompt, notes).then(onContinue)
+            save(prompt, notes).then(() => onContinue(prompt))
           }}
           className="rounded-lg bg-primary px-5 py-2.5 font-mono text-label-md font-bold uppercase text-on-primary shadow-sm transition-all hover:bg-primary-container active:scale-95"
         >

@@ -1,17 +1,17 @@
-import { ArrowLeft, ArrowRight, Mail, NotebookPen } from 'lucide-react'
-import { type Draft, brl, createSteps, estimate } from '@/lib/ink-data'
+import { ArrowLeft, ArrowRight, NotebookPen } from 'lucide-react'
+import { type Draft, createSteps, estimate } from '@/lib/ink-data'
 import { AnatomyStep } from './anatomy-step'
 import { ConceptStep } from './concept-step'
 import { StyleStep } from './style-step'
 
-const stepTag = ['O conceito criativo', 'Anatomia e medidas', 'Linguagem visual', 'Ficha técnica', 'Estimativa']
+const stepTag = ['O conceito criativo', 'Anatomia e medidas', 'Linguagem visual', 'Ficha técnica']
 
 type Props = {
   draft: Draft
   step: number
   onStepChange: (step: number) => void
   onDraftChange: (patch: Partial<Draft>) => void
-  onRequestQuote: () => void
+  onContinueReferences: () => void
 }
 
 const stepCopy = [
@@ -21,11 +21,10 @@ const stepCopy = [
   },
   { title: 'Onde ela vai viver?', text: 'Escolha a região e o tamanho real. A régua acompanha o caimento no corpo.' },
   { title: 'Que linguagem visual combina com ela?', text: 'Um ponto de partida — você pode ajustar depois com o artista.' },
-  { title: 'Confira sua ficha técnica', text: 'Revise tudo antes de gerar a estimativa de orçamento.' },
-  { title: 'Sua estimativa está pronta', text: 'Uma referência para planejar. O valor final é definido pelo tatuador.' },
+  { title: 'Confira sua ficha técnica', text: 'Revise tudo antes de montar o mural de referências.' },
 ]
 
-export function CreateScreen({ draft, step, onStepChange, onDraftChange, onRequestQuote }: Props) {
+export function CreateScreen({ draft, step, onStepChange, onDraftChange, onContinueReferences }: Props) {
   const quote = estimate(draft)
   const isLast = step === createSteps.length - 1
   const canAdvance = step !== 0 || draft.idea.trim().length > 0
@@ -93,13 +92,13 @@ export function CreateScreen({ draft, step, onStepChange, onDraftChange, onReque
 
         {step === 3 && (
           <dl className="grid grid-cols-2 gap-2 md:grid-cols-4 [&>div:nth-child(5)]:col-span-2 md:[&>div:nth-child(5)]:col-span-4">
-            {[
+            {([
               ['Estilo', draft.style],
               ['Cor', draft.color],
               ['Local', draft.place],
               ['Tamanho', `${draft.size} cm`],
               ['Sessão', `~${quote.hours}h`],
-            ].map(([label, value]) => (
+            ] as [string, string][]).map(([label, value]) => (
               <div key={label} className="flex flex-col gap-0.5 rounded-lg bg-surface-container-low p-3">
                 <dt className="font-mono text-label-sm uppercase text-outline">{label}</dt>
                 <dd className="font-serif text-headline-sm font-semibold text-on-surface">{value}</dd>
@@ -130,26 +129,6 @@ export function CreateScreen({ draft, step, onStepChange, onDraftChange, onReque
           </dl>
         )}
 
-        {step === 4 && (
-          <div className="flex flex-col gap-2 rounded-lg bg-inverse-surface p-5 text-inverse-on-surface">
-            <span className="font-mono text-label-sm font-bold uppercase text-primary-fixed">
-              {draft.style} · {draft.color} · {draft.place} · {draft.size}cm
-            </span>
-            <strong className="font-serif text-headline-lg font-semibold text-surface-container-lowest">
-              {brl(quote.min)} — {brl(quote.max)}
-            </strong>
-            <span className="text-body-sm text-surface-dim">Faixa estimada para uma sessão de ~{quote.hours}h</span>
-            <button
-              type="button"
-              onClick={onRequestQuote}
-              className="mt-2 inline-flex items-center justify-center gap-2 self-start rounded-lg bg-primary-container px-5 py-3 font-mono text-label-lg font-bold uppercase tracking-wider text-on-primary shadow-md transition-transform active:scale-95"
-            >
-              <Mail className="size-5" aria-hidden="true" />
-              Pedir orçamento
-            </button>
-          </div>
-        )}
-
         <div className="flex items-center justify-between gap-2 border-t border-outline-variant/30 pt-4">
           <button
             type="button"
@@ -159,7 +138,16 @@ export function CreateScreen({ draft, step, onStepChange, onDraftChange, onReque
           >
             <ArrowLeft className="size-4" aria-hidden="true" /> Voltar
           </button>
-          {!isLast && (
+          {isLast ? (
+            <button
+              type="button"
+              onClick={onContinueReferences}
+              disabled={!canAdvance}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-5 py-2.5 font-mono text-label-md font-bold uppercase text-on-primary shadow-sm transition-all hover:bg-primary-container active:scale-95 disabled:opacity-40"
+            >
+              Continuar para referências <ArrowRight className="size-4" aria-hidden="true" />
+            </button>
+          ) : (
             <button
               type="button"
               onClick={() => onStepChange(step + 1)}

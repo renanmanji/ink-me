@@ -4,16 +4,18 @@ import { navItems } from './nav-items'
 type Props = {
   screen: Screen
   onNavigate: (screen: Screen) => void
+  showRules?: boolean
 }
 
-export function BottomNav({ screen, onNavigate }: Props) {
+export function BottomNav({ screen, onNavigate, showRules = false }: Props) {
+  const items = navItems.filter((item) => item.id !== 'regras' || showRules)
   return (
     <nav
       aria-label="Navegação inferior"
       className="pb-safe fixed bottom-0 z-50 w-full bg-surface/85 shadow-[0_-4px_16px_rgba(37,35,33,0.06)] backdrop-blur-xl md:hidden"
     >
       <div className="flex h-20 items-center justify-around px-1">
-        {navItems.map((item) => {
+        {items.map((item) => {
           const active = screen === item.id
 
           if (item.id === 'criar') {

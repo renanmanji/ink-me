@@ -1,7 +1,9 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { type Draft, type Flash, type Screen } from '@/lib/ink-data'
+import { type Draft, type Flash, type Screen, createSteps } from '@/lib/ink-data'
+import { buildBriefingFallback } from '@/lib/briefing'
+import type { ArtistEstimate, ManualReviewArtist } from '@/lib/pricing'
 import { projectToRow, getSupabase, type ProjectRow } from '@/lib/supabase'
 import { useAuth } from './auth-context'
 import { AuthScreen } from './auth-screen'
@@ -13,6 +15,13 @@ import { HomeScreen } from './home-screen'
 import { ProjectsScreen } from './projects-screen'
 import { QuoteScreen } from './quote-screen'
 import { ValuesScreen } from './values-screen'
+import { ReferencesScreen } from './references-screen'
+import { BriefingScreen } from './briefing-screen'
+import { EstimateScreen } from './estimate-screen'
+import { RequestQuoteScreen } from './request-quote-screen'
+import { RulesScreen } from './rules-screen'
+
+type Flow = 'ficha' | 'referencias' | 'briefing' | 'estimativa' | 'pedido'
 
 const initialDraft: Draft = {
   idea: 'Uma serpente envolvendo uma rosa aberta com espinhos sutis e gotas de orvalho, simbolizando renascimento e proteção.',
@@ -32,6 +41,12 @@ export function InkApp() {
   const [step, setStep] = useState(3)
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null)
   const [savingProgress, setSavingProgress] = useState(false)
+  const [flow, setFlow] = useState<Flow>('ficha')
+  const [referenceCount, setReferenceCount] = useState(0)
+  const [references, setReferences] = useState<{ note: string; traits: string[] }[]>([])
+  const [briefingText, setBriefingText] = useState('')
+  const [estimates, setEstimates] = useState<ArtistEstimate[]>([])
+  const [manualReview, setManualReview] = useState<ManualReviewArtist[]>([])
 
   const draftTitle = `${draft.style} no ${draft.place.toLowerCase()}`
 
@@ -53,13 +68,19 @@ export function InkApp() {
         image: '/flash-serpente.png',
       })
       setSavingProgress(true)
+      let savedId: string | null = null
       if (activeProjectId) {
         await client.from('projects').update(row).eq('id', activeProjectId)
+        savedId = activeProjectId
       } else {
         const { data } = await client.from('projects').insert(row).select('id').maybeSingle()
-        if (data?.id) setActiveProjectId(data.id)
+        if (data?.id) {
+          setActiveProjectId(data.id)
+          savedId = data.id
+        }
       }
       setSavingProgress(false)
+      return savedId
     },
     [activeProjectId],
   )
@@ -111,6 +132,10 @@ export function InkApp() {
     setDraft({ ...initialDraft, idea: '', meaning: '', elements: [], avoid: '' })
     setStep(0)
     setActiveProjectId(null)
+    setFlow('ficha')
+    setBriefingText('')
+    setEstimates([])
+    setManualReview([])
     navigate('criar')
   }
 
@@ -127,6 +152,7 @@ export function InkApp() {
     })
     setStep(1)
     setActiveProjectId(null)
+    setFlow('ficha')
     navigate('criar')
   }
 
@@ -141,32 +167,56 @@ export function InkApp() {
       place: project.place,
       size: Number(project.size),
     })
-    setStep(project.step)
+    setStep(Math.min(project.step, createSteps.length - 1))
     setActiveProjectId(project.id)
+    setFlow('ficha')
     navigate('criar')
   }
+
+  const loadReferences = useCallback(async (projectId: string | null) => {
+    const client = getSupabase()
+    if (!client || !projectId) {
+      setReferences([])
+      setReferenceCount(0)
+      return
+    }
+    const { data } = await client
+      .from('project_references')
+      .select('note, traits')
+      .eq('project_id', projectId)
+      .order('sort_order', { ascending: true })
+    const list = ((data as { note: string; traits: string[] }[]) ?? []).map((reference) => ({
+      note: reference.note,
+      traits: Array.isArray(reference.traits) ? reference.traits : [],
+    }))
+    setReferences(list)
+    setReferenceCount(list.length)
+  }, [])
 
   const handleNav = (next: Screen) => (next === 'criar' && screen !== 'criar' ? startNew() : navigate(next))
 
   return (
     <div className="flex min-h-dvh flex-col bg-surface">
-      <AppHeader screen={screen} onNavigate={handleNav} user={user} onSignOut={handleSignOut} />
+      <AppHeader screen={screen} onNavigate={handleNav} user={user} onSignOut={handleSignOut} showRules={profile?.role === 'admin'} />
       <main className="relative flex w-full flex-1 flex-col pb-24 pt-16 md:pb-12">
         <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pb-10 pt-4 md:px-8 md:pt-8">
           {profile?.role === 'cliente' ? (
             <ClientsScreen />
           ) : (
-            screen === 'inicio' && (
-              <HomeScreen
-              draft={draft}
-              draftTitle={draftTitle}
-              step={step}
-              onCreate={startNew}
-              onResume={() => navigate('criar')}
-              onExplore={() => document.getElementById('flash')?.scrollIntoView({ behavior: 'smooth' })}
-              onUseFlash={applyFlash}
-            />
-            )
+            <>
+              {screen === 'inicio' && (
+                <HomeScreen
+                  draft={draft}
+                  draftTitle={draftTitle}
+                  step={step}
+                  onCreate={startNew}
+                  onResume={() => navigate('criar')}
+                  onExplore={() => document.getElementById('flash')?.scrollIntoView({ behavior: 'smooth' })}
+                  onUseFlash={applyFlash}
+                />
+              )}
+              {screen === 'regras' && <RulesScreen />}
+            </>
           )}
           {screen === 'projetos' && (
             <ProjectsScreen
@@ -178,13 +228,62 @@ export function InkApp() {
               onOpenProject={openProject}
             />
           )}
-          {screen === 'criar' && (
+          {screen === 'criar' && flow === 'ficha' && (
             <CreateScreen
               draft={draft}
               step={step}
               onStepChange={setStep}
               onDraftChange={updateDraft}
-              onRequestQuote={() => navigate('orcar')}
+              onContinueReferences={async () => {
+                await persistProgress(draft, step)
+                setFlow('referencias')
+              }}
+            />
+          )}
+          {screen === 'criar' && flow === 'referencias' && (
+            <ReferencesScreen
+              projectId={activeProjectId}
+              onBack={() => setFlow('ficha')}
+              onContinue={() => {
+                loadReferences(activeProjectId)
+                setFlow('briefing')
+              }}
+            />
+          )}
+          {screen === 'criar' && flow === 'briefing' && (
+            <BriefingScreen
+              draft={draft}
+              projectId={activeProjectId}
+              references={references}
+              onBack={() => setFlow('referencias')}
+              onContinue={(text) => {
+                setBriefingText(text)
+                setFlow('estimativa')
+              }}
+            />
+          )}
+          {screen === 'criar' && flow === 'estimativa' && (
+            <EstimateScreen
+              draft={draft}
+              briefing={briefingText || buildBriefingFallback(draft, references)}
+              referenceCount={referenceCount}
+              onBack={() => setFlow('briefing')}
+              onRequestQuote={(nextEstimates, nextManual) => {
+                setEstimates(nextEstimates)
+                setManualReview(nextManual)
+                setFlow('pedido')
+              }}
+            />
+          )}
+          {screen === 'criar' && flow === 'pedido' && (
+            <RequestQuoteScreen
+              draft={draft}
+              projectId={activeProjectId}
+              briefing={briefingText || buildBriefingFallback(draft, references)}
+              referenceCount={referenceCount}
+              estimates={estimates}
+              manualReview={manualReview}
+              onBack={() => setFlow('estimativa')}
             />
           )}
           {screen === 'valores' && (
@@ -193,7 +292,7 @@ export function InkApp() {
           {screen === 'orcar' && <QuoteScreen draft={draft} projectId={activeProjectId} />}
         </div>
       </main>
-      <BottomNav screen={screen} onNavigate={handleNav} />
+      <BottomNav screen={screen} onNavigate={handleNav} showRules={profile?.role === 'admin'} />
     </div>
   )
 }

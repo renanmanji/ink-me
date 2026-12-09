@@ -8,9 +8,11 @@ type Props = {
   onNavigate: (screen: Screen) => void
   user: User
   onSignOut: () => void
+  showRules?: boolean
 }
 
-export function AppHeader({ screen, onNavigate, user, onSignOut }: Props) {
+export function AppHeader({ screen, onNavigate, user, onSignOut, showRules = false }: Props) {
+  const items = navItems.filter((item) => item.id !== 'regras' || showRules)
   return (
     <header className="pt-safe fixed top-0 z-50 w-full bg-surface/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-8">
@@ -33,7 +35,7 @@ export function AppHeader({ screen, onNavigate, user, onSignOut }: Props) {
         </button>
 
         <nav aria-label="Navegação principal" className="hidden items-center gap-1 md:flex">
-          {navItems.map((item) => {
+          {items.map((item) => {
             const active = screen === item.id
             return (
               <button

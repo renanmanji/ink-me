@@ -142,7 +142,9 @@ export function ClientsScreen() {
                   </span>
                 </span>
                 <span className="shrink-0 font-mono text-label-md font-bold text-primary">
-                  {brl(quote.estimate_min)} — {brl(quote.estimate_max)}
+                  {quote.estimate_min !== null && quote.estimate_max !== null
+                    ? `${brl(quote.estimate_min)} — ${brl(quote.estimate_max)}`
+                    : 'Avaliação manual'}
                 </span>
               </li>
             ))}

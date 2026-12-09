@@ -12,7 +12,7 @@ const traitOptions = ['Traço', 'Sombra', 'Cor', 'Textura']
 type Props = {
   projectId: string | null
   onBack: () => void
-  onContinue: () => void
+  onContinue: (referenceCount: number) => void
 }
 
 export function ReferencesScreen({ projectId, onBack, onContinue }: Props) {
@@ -31,7 +31,7 @@ export function ReferencesScreen({ projectId, onBack, onContinue }: Props) {
       return
     }
     setLoading(true)
-    const { data, fetchError } = await client
+    const { data, error: fetchError } = await client
       .from('project_references')
       .select('*')
       .eq('project_id', projectId)
@@ -244,7 +244,7 @@ export function ReferencesScreen({ projectId, onBack, onContinue }: Props) {
         </button>
         <button
           type="button"
-          onClick={onContinue}
+          onClick={() => onContinue(references.length)}
           disabled={!projectId}
           className="rounded-lg bg-primary px-5 py-2.5 font-mono text-label-md font-bold uppercase text-on-primary shadow-sm transition-all hover:bg-primary-container active:scale-95 disabled:opacity-40"
         >

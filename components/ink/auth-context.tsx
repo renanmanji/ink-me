@@ -16,6 +16,7 @@ type AuthState = {
   profile: Profile | null
   loading: boolean
   signIn: (email: string, password: string) => Promise<{ error: string | null }>
+  resendConfirmation: (email: string) => Promise<{ error: string | null }>
   signUp: (email: string, password: string, role: 'admin' | 'cliente', displayName: string, studioSlug: string) => Promise<{ error: string | null }>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
@@ -26,6 +27,7 @@ const AuthContext = createContext<AuthState>({
   profile: null,
   loading: true,
   signIn: async () => ({ error: 'Banco de dados não configurado neste ambiente.' }),
+  resendConfirmation: async () => ({ error: 'Banco de dados não configurado neste ambiente.' }),
   signUp: async () => ({ error: 'Banco de dados não configurado neste ambiente.' }),
   signOut: async () => {},
   refreshProfile: async () => {},
@@ -86,7 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await client.auth.signInWithPassword({ email, password })
     if (error) {
       if (error.message === 'Invalid login credentials') return { error: 'E-mail ou senha incorretos.' }
-      if (error.message === 'Email not confirmed') return { error: 'Confirme seu e-mail antes de entrar.' }
+      if (error.message === 'Email not confirmed') return { error: 'Confirme seu e-mail antes de entrar. Reenviamos o link — verifique sua caixa de entrada.' }
       return { error: 'Não foi possível entrar. Tente novamente.' }
     }
     return { error: null }
@@ -115,6 +117,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: null }
   }
 
+  const resendConfirmation = async (email: string) => {
+    const client = getSupabase()
+    if (!client) return { error: 'Banco de dados não configurado neste ambiente.' }
+    const { error: resendError } = await client.auth.resend({ type: 'signup', email })
+    if (resendError) {
+      if (resendError.message.toLowerCase().includes('rate')) return { error: 'Aguarde um minuto antes de reenviar o e-mail.' }
+      return { error: 'Não foi possível reenviar o e-mail de confirmação.' }
+    }
+    return { error: null }
+  }
+
   const signOut = async () => {
     const client = getSupabase()
     if (!client) return
@@ -123,7 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user: session?.user ?? null, profile, loading, signIn, signUp, signOut, refreshProfile }}>
+    <AuthContext.Provider value={{ user: session?.user ?? null, profile, loading, signIn, signUp, signOut, resendConfirmation, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   )

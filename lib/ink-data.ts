@@ -1,4 +1,4 @@
-export type Screen = 'inicio' | 'projetos' | 'criar' | 'valores' | 'orcar'
+export type Screen = 'inicio' | 'projetos' | 'criar' | 'valores' | 'orcar' | 'regras'
 
 export type TattooStyle =
   | 'Fine line'
@@ -71,6 +71,7 @@ export const screenTitles: Record<Screen, string> = {
   criar: 'Criar',
   valores: 'Valores',
   orcar: 'Orçar',
+  regras: 'Regras',
 }
 
 export type Flash = {
@@ -213,7 +214,7 @@ export const places: BodyPlace[] = bodyRegions.map((region) => region.label)
 
 export const findRegion = (label: BodyPlace) => bodyRegions.find((region) => region.label === label) ?? bodyRegions[9]
 
-export const createSteps = ['Ideia', 'Anatomia', 'Estilo', 'Revisão', 'Estimativa'] as const
+export const createSteps = ['Ideia', 'Anatomia', 'Estilo', 'Revisão'] as const
 
 export const howItWorks = [
   {

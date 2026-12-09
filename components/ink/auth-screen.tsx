@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
-import { Feather, LogIn, TriangleAlert, UserPlus } from 'lucide-react'
+import { Feather, LogIn, MailCheck, TriangleAlert, UserPlus } from 'lucide-react'
 import { useAuth } from './auth-context'
 import { getSupabase } from '@/lib/supabase'
 
@@ -17,7 +17,7 @@ const slugify = (value: string) =>
     .replace(/(^-|-$)/g, '')
 
 export function AuthScreen() {
-  const { signIn, signUp } = useAuth()
+  const { signIn, signUp, resendConfirmation } = useAuth()
   const dbReady = getSupabase() !== null
   const [mode, setMode] = useState<'login' | 'cadastro'>('login')
   const [role, setRole] = useState<'admin' | 'cliente'>('admin')
@@ -36,7 +36,13 @@ export function AuthScreen() {
     setNotice(null)
     if (mode === 'login') {
       const result = await signIn(email, password)
-      if (result.error) setError(result.error)
+      if (result.error) {
+        setError(result.error)
+        if (result.error.startsWith('Confirme seu e-mail')) {
+          const resent = await resendConfirmation(email)
+          setNotice(resent.error ? 'Tente novamente em um minuto.' : 'Reenviamos o link de confirmação. Verifique a caixa de entrada e o spam.')
+        }
+      }
     } else {
       if (role === 'admin' && !slugify(studioSlug)) {
         setError('Escolha um nome para a página do seu estúdio.')
@@ -45,8 +51,8 @@ export function AuthScreen() {
       }
       const result = await signUp(email, password, role, displayName || email.split('@')[0], slugify(studioSlug))
       if (result.error) setError(result.error)
-      else if (role === 'admin') setNotice('Conta criada! Sua página de estúdio está pronta.')
-      else setNotice('Conta criada! Bem-vindo(a).')
+      else if (role === 'admin') setNotice('Conta criada! Confirme seu e-mail (verifique o spam) e faça login para ativar sua página.')
+      else setNotice('Conta criada! Confirme seu e-mail (verifique o spam) e faça login.')
     }
     setBusy(false)
   }
@@ -177,8 +183,22 @@ export function AuthScreen() {
           </div>
         )}
         {notice && (
-          <div role="status" className="rounded-lg bg-secondary-fixed px-4 py-3 text-body-sm text-on-secondary-fixed">
-            {notice}
+          <div role="status" className="flex flex-col gap-2 rounded-lg bg-secondary-fixed px-4 py-3 text-body-sm text-on-secondary-fixed">
+            <span className="flex items-center gap-2">
+              <MailCheck className="size-4 shrink-0" aria-hidden="true" /> {notice}
+            </span>
+            {mode === 'login' && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const resent = await resendConfirmation(email)
+                  setNotice(resent.error ?? 'Link reenviado. Verifique a caixa de entrada e o spam.')
+                }}
+                className="self-start font-bold underline underline-offset-4"
+              >
+                Reenviar e-mail de confirmação
+              </button>
+            )}
           </div>
         )}
         <button
