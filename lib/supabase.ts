@@ -57,8 +57,6 @@ export type QuoteRequestRow = {
   briefing: string
   reference_count: number
   availability: string
-  duration_min: number | null
-  duration_max: number | null
   created_at: string
 }
 
@@ -70,8 +68,6 @@ export type QuoteRuleRow = {
   size_max_cm: number
   price_min: number
   price_max: number
-  hours_min: number
-  hours_max: number
   place: string | null
   complexity: 'simples' | 'media' | 'complexa' | 'qualquer'
   color_mode: 'preto_e_cinza' | 'colorido' | 'qualquer'
@@ -100,18 +96,6 @@ export type BriefingRow = {
   notes: string
   created_at: string
   updated_at: string
-}
-
-export type AiStudyRow = {
-  id: string
-  project_id: string
-  owner_id: string
-  prompt: string
-  source_paths: string[]
-  result_path: string | null
-  status: 'pendente' | 'falhou' | 'concluido'
-  error_message: string
-  created_at: string
 }
 
 export function projectToRow(project: {

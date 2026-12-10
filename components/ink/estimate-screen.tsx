@@ -93,13 +93,8 @@ export function EstimateScreen({ draft, briefing, referenceCount, onBack, onRequ
                 <li key={estimate.ruleId} className="flex flex-col gap-2 rounded-xl bg-surface-container-lowest p-4 shadow-md md:p-5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-serif text-headline-sm font-semibold text-on-surface">{estimate.artistName}</span>
-                    <span className="text-right">
-                      <span className="block font-mono text-label-lg font-bold text-primary">
-                        {brl(estimate.min)} — {brl(estimate.max)}
-                      </span>
-                      <span className="block font-mono text-label-sm text-on-surface-variant">
-                        ~{estimate.hoursMin}–{estimate.hoursMax}h de trabalho
-                      </span>
+                    <span className="font-mono text-label-lg font-bold text-primary">
+                      {brl(estimate.min)} — {brl(estimate.max)}
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">

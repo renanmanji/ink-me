@@ -141,15 +141,10 @@ export function ClientsScreen() {
                     {new Date(quote.created_at).toLocaleDateString('pt-BR')} · ~{quote.hours}h
                   </span>
                 </span>
-                <span className="shrink-0 text-right font-mono text-label-md font-bold text-primary">
+                <span className="shrink-0 font-mono text-label-md font-bold text-primary">
                   {quote.estimate_min !== null && quote.estimate_max !== null
                     ? `${brl(quote.estimate_min)} — ${brl(quote.estimate_max)}`
                     : 'Avaliação manual'}
-                  {quote.duration_min !== null && quote.duration_max !== null && (
-                    <span className="block font-mono text-label-sm font-normal text-on-surface-variant">
-                      ~{Number(quote.duration_min)}–{Number(quote.duration_max)}h
-                    </span>
-                  )}
                 </span>
               </li>
             ))}
