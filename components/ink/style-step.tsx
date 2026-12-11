@@ -61,7 +61,7 @@ export function StyleStep({ draft, onDraftChange }: Props) {
                     <span className="absolute right-1.5 top-1.5 flex size-6 items-center justify-center rounded-full bg-primary text-on-primary shadow">
                       <Check className="size-4" aria-hidden="true" />
                     </span>
-                  ))
+                  })
                 </span>
                 <span className="flex items-start justify-between gap-1 px-1">
                   <strong className="font-serif text-headline-sm font-semibold leading-tight text-on-surface">{style.name}</strong>
