@@ -12,7 +12,7 @@ export type TattooStyle =
   | 'Anime'
   | 'Neotradicional'
 
-export type InkColor = 'Colorida Tons Terrosos' | 'Preto e Cinza' | 'Sépia'
+export type InkColor = 'Preto e Cinza' | 'Colorido' | 'Blackwork'
 
 export type BodyView = 'frente' | 'costas'
 
@@ -161,9 +161,9 @@ export const styleCatalog: StyleInfo[] = [
 export const styles: TattooStyle[] = styleCatalog.map((style) => style.name)
 
 export const inkColors: { name: InkColor; description: string; factor: number }[] = [
-  { name: 'Colorida Tons Terrosos', description: 'Paleta completa com pigmentos saturados.', factor: 1.2 },
   { name: 'Preto e Cinza', description: 'Diluições de preto para sombras suaves.', factor: 1.05 },
-  { name: 'Sépia', description: 'Somente preto sólido, sem diluição.', factor: 1 },
+  { name: 'Colorido', description: 'Paleta completa com pigmentos saturados.', factor: 1.2 },
+  { name: 'Blackwork', description: 'Somente preto sólido, sem diluição.', factor: 1 },
 ]
 
 export const bodyRegions: BodyRegion[] = [
