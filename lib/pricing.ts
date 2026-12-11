@@ -28,7 +28,7 @@ export type EstimateResult = {
 }
 
 const colorModeFor = (color: Draft['color']): 'preto_e_cinza' | 'colorido' =>
-  color === 'Colorida Tons Terrosos' ? 'colorido' : 'preto_e_cinza'
+  color === 'Colorido' ? 'colorido' : 'preto_e_cinza'
 
 export function matchRule(rule: QuoteRuleRow, draft: Draft): { match: boolean; manual: boolean; reason: string } {
   if (!rule.active) return { match: false, manual: false, reason: '' }
@@ -75,7 +75,7 @@ export function computeEstimates(
       `${Number(rule.size_min_cm)}–${Number(rule.size_max_cm)} cm`,
       rule.place ? rule.place : 'Qualquer região',
       rule.complexity === 'qualquer' ? 'Complexidade qualquer' : `Complexidade ${rule.complexity}`,
-      rule.color_mode === 'qualquer' ? 'Qualquer cor' : rule.color_mode === 'colorido' ? 'Colorida Tons Terrosos' : 'Preto e Cinza',
+      rule.color_mode === 'qualquer' ? 'Qualquer cor' : rule.color_mode === 'colorido' ? 'Colorido' : 'Preto e Cinza',
     ]
     estimates.push({ artistId: rule.artist_id, artistName, min, max, criteria, ruleId: rule.id })
     seenArtists.add(rule.artist_id)
