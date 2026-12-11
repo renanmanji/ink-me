@@ -121,7 +121,7 @@ export function ClientsScreen({ focusResponses = false }: { focusResponses?: boo
         )}
       </form>
 
-      <section className="flex flex-col gap-2" aria-label="Orçamentos recebidos">
+      <section className="flex flex-col gap-2" aria-label="{focusResponses ? 'Respostas recebidas' : 'Orçamentos recebidos'}">
         <h2 className="font-mono text-label-md font-bold uppercase text-on-surface-variant">Orçamentos recebidos</h2>
         {loading ? (
           <div className="h-16 animate-pulse rounded-xl bg-surface-container-lowest" />

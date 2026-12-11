@@ -36,7 +36,7 @@ const initialDraft: Draft = {
 
 export function InkApp() {
   const { user, loading, signOut, profile } = useAuth(); const isAdmin = profile?.role === 'admin'
-  const [screen, setScreen] = useState<Screen>('inicio')
+  const [screen, setScreen] = useState<Screen>('inicio'); const [ordersFilter, setOrdersFilter] = useState('Todos')
   const [draft, setDraft] = useState<Draft>(initialDraft)
   const [step, setStep] = useState(3)
   const [activeProjectId, setActiveProjectId] = useState<string | null>(null)

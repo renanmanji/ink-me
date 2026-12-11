@@ -1,7 +1,7 @@
 'use client'
 
 import { LogOut } from 'lucide-react'
-import { useAuth } from './auth-context'
+import { useAuth } from './auth-context'; import { ArtistWorks } from './artist-works'
 
 export function ProfileScreen() {
   const { user, profile, signOut } = useAuth()
@@ -16,7 +16,7 @@ export function ProfileScreen() {
           <div className="flex justify-between gap-4"><dt className="font-semibold">Código do estúdio</dt><dd>{profile?.studio_slug ?? '—'}</dd></div>
         </dl>
         <p className="text-body-sm opacity-70">Redes sociais e página editável com imagens ficam para a próxima versão.</p>
-        <button type="button" onClick={() => void signOut()} className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-label-md font-semibold text-on-primary"><LogOut className="h-4 w-4" /> Sair</button>
+        {profile?.role === 'admin' && user ? <ArtistWorks artistId={user.id} editable /> : null}<button type="button" onClick={() => void signOut()} className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-label-md font-semibold text-on-primary"><LogOut className="h-4 w-4" /> Sair</button>
       </div>
     </section>
   )

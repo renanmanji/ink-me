@@ -74,9 +74,9 @@ export function AdminHomeScreen({ onNavigate }: { onNavigate: (screen: Screen, f
         <p className="text-body-md text-on-surface-variant">Gestão do estúdio: pedidos, regras e valores. Agenda e fluxo de caixa chegam na próxima versão.</p>
       </div>
       <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-2xl bg-white p-4 text-[#2b1518]"><p className="text-headline-sm font-bold">{loading ? '…' : orders.length}</p><p className="text-body-sm">Pedidos</p></div>
-        <div className="rounded-2xl bg-white p-4 text-[#2b1518]"><p className="text-headline-sm font-bold">{loading ? '…' : pending}</p><p className="text-body-sm">A responder</p></div>
-        <div className="rounded-2xl bg-white p-4 text-[#2b1518]"><p className="text-headline-sm font-bold">{loading ? '…' : manual}</p><p className="text-body-sm">Manuais</p></div>
+        <button type="button" onClick={() => onNavigate('pedidos','Todos')} className="rounded-2xl bg-white p-4 text-left text-[#2b1518] active:scale-[0.98]"><p className="text-headline-sm font-bold">{loading ? '…' : orders.length}</p><p className="text-body-sm">Pedidos</p></button>
+        <button type="button" onClick={() => onNavigate('pedidos','A responder')} className="rounded-2xl bg-white p-4 text-left text-[#2b1518] active:scale-[0.98]"><p className="text-headline-sm font-bold">{loading ? '…' : pending}</p><p className="text-body-sm">A responder</p></button>
+        <button type="button" onClick={() => onNavigate('pedidos','Manual')} className="rounded-2xl bg-white p-4 text-left text-[#2b1518] active:scale-[0.98]"><p className="text-headline-sm font-bold">{loading ? '…' : manual}</p><p className="text-body-sm">Manuais</p></button>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         {shortcuts.map((item) => (
@@ -94,7 +94,7 @@ export function AdminHomeScreen({ onNavigate }: { onNavigate: (screen: Screen, f
 export function OrdersScreen({ initialFilter = 'Todos' }: { initialFilter?: string }) {
   const { orders, setOrders, loading, error } = useOrders()
   const [selectedId, setSelectedId] = useState<string | null>(null)
-  const [filter, setFilter] = useState('Todos')
+  const [filter, setFilter] = useState(initialFilter)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const selected = orders.find((order) => order.id === selectedId) ?? null
