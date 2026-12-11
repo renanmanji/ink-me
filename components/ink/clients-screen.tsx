@@ -1,3 +1,4 @@
+'use client';
 import { displayEstimateForOrder } from '@/lib/pricing'; import { ArtistWorks } from './artist-works';
 'use client'
 
