@@ -14,7 +14,7 @@ const sizePresets = [
   { label: 'Pequena', hint: 'até 6cm', value: 6 },
   { label: 'Média', hint: '7 a 14cm', value: 12 },
   { label: 'Grande', hint: '15 a 25cm', value: 22 },
-  { label: 'Fechamento Total', hint: 'acima de 25cm', value: 35 },
+  { label: 'Fechamento', hint: 'acima de 25cm', value: 35 },
 ]
 
 const presetFor = (size: number) => (size <= 6 ? 0 : size <= 14 ? 1 : size <= 25 ? 2 : 3)
