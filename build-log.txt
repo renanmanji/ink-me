@@ -2,3 +2,9 @@
 > my-project@0.1.0 build
 > next build --webpack
 
+▲ Next.js 16.4.6 (webpack)
+- Environments: .env
+✓ Running next.config.mjs took 36ms
+  Skipping creating a lockfile at /home/project/.next/lock because we're using WASM bindings
+
+  Creating an optimized production build ...
