@@ -1,18 +1,18 @@
 import { Feather, LogOut } from 'lucide-react'
 import { type Screen, screenTitles } from '@/lib/ink-data'
 import type { User } from '@supabase/supabase-js'
-import { navItems } from './nav-items'
+import { adminNavItems, clientNavItems } from './nav-items'
 
 type Props = {
   screen: Screen
   onNavigate: (screen: Screen) => void
   user: User
   onSignOut: () => void
-  showRules?: boolean
+  showRules?: boolean; isAdmin?: boolean
 }
 
-export function AppHeader({ screen, onNavigate, user, onSignOut, showRules = false }: Props) {
-  const items = navItems.filter((item) => item.id !== 'regras' || showRules)
+export function AppHeader({ screen, onNavigate, user, onSignOut, isAdmin = false }: Props) {
+  const items = isAdmin ? adminNavItems : clientNavItems
   return (
     <header className="pt-safe fixed top-0 z-50 w-full bg-surface/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 md:px-8">
