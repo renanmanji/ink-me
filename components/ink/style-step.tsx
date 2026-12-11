@@ -37,7 +37,7 @@ export function StyleStep({ draft, onDraftChange }: Props) {
           <span className="text-primary">1 selecionado</span>
         </legend>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-          {styleCatalog.map((style) => {
+          {styleCatalog.slice(0, 4).map((style) => {
             const isActive = draft.style === style.name
             return (
               <button
