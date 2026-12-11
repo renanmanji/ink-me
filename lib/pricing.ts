@@ -12,13 +12,13 @@ export type ArtistEstimate = {
   min: number
   max: number
   criteria: string[]; source?: 'rule' | 'default'
-  ruleId: string
+  ruleId?: string
 }
 
 export type ManualReviewArtist = {
   artistId: string
   artistName: string
-  ruleId: string
+  ruleId?: string
   reason: string
 }
 
