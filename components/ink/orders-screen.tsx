@@ -100,7 +100,7 @@ export function OrdersScreen() {
   const selected = orders.find((order) => order.id === selectedId) ?? null
   const visible = orders.filter((order) => filter === 'Todos' || (filter === 'Manual' ? order.manual_review : filter === 'Automática' ? !order.manual_review : (order.status ?? 'Enviada') === filter))
 
-  async function patch(order: Order, changes: Partial<Order>) { const supabase = getSupabase(); if (!supabase) { setMessage('Banco indisponível no momento.'); return }
+  async function patch(order: Order, changes: { status?: string; manual_review?: boolean; estimate_min?: number; estimate_max?: number }) { const supabase = getSupabase(); if (!supabase) { setMessage('Banco indisponível no momento.'); return }
     setSaving(true); setMessage(null)
     const { error: updateError } = await supabase.from('quote_requests').update(changes).eq('id', order.id)
     setSaving(false)
