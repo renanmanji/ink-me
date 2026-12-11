@@ -29,7 +29,7 @@ const initialDraft: Draft = {
   elements: ['Serpente fluida', 'Rosa aberta', 'Escamas detalhadas'],
   avoid: 'Sem caveiras, sem cores chapadas muito vibrantes',
   style: 'Fine line',
-  color: 'Preto e cinza',
+  color: 'Preto e Cinza',
   place: 'Antebraço Esquerdo',
   size: 14,
 }
@@ -146,7 +146,7 @@ export function InkApp() {
       elements: [],
       avoid: '',
       style: flash.style,
-      color: flash.style === 'Old School' ? 'Colorido' : 'Black',
+      color: flash.style === 'Old School' ? 'Colorida Tons Terrosos' : 'Sépia',
       place: flash.place,
       size: flash.size,
     })

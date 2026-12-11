@@ -21,9 +21,9 @@ const recommendedColor: Record<TattooStyle, InkColor> = {
 }
 
 const swatches: Record<InkColor, string[]> = {
-  Colorido: ['bg-primary-container', 'bg-tertiary', 'bg-secondary-fixed'],
+  'Colorida Tons Terrosos': ['bg-primary-container', 'bg-tertiary', 'bg-secondary-fixed'],
   'Preto e Cinza': ['bg-on-surface', 'bg-outline', 'bg-outline-variant'],
-  Black: ['bg-on-surface'],
+  'Sépia': ['bg-on-surface'],
 }
 
 export function StyleStep({ draft, onDraftChange }: Props) {
