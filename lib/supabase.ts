@@ -49,7 +49,7 @@ export type QuoteRequestRow = {
   place: string
   size: number
   estimate_min: number | null
-  estimate_max: number | null
+  estimate_max: number | null; artist_response: string | null; artist_final_value: number | null; needs_in_person: boolean | null
   hours: number
   status: 'Enviada' | 'Em análise' | 'Respondida'
   manual_review: boolean

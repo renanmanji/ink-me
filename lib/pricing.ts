@@ -81,7 +81,7 @@ export const DEFAULT_ESTIMATE_MIN = 200; export const DEFAULT_ESTIMATE_MAX = 100
     seenArtists.add(rule.artist_id)
   }
 
-  for (const artistId of artistIds) { if (!seenArtists.has(artistId)) { estimates.push({ artistId, artistName: artistNames[artistId] ?? 'Artista', ...sizeBasedEstimate(Number(draft.size)), criteria: ['Faixa calculada pelo tamanho'], ruleId: null, source: 'default' }); seenArtists.add(artistId) } } estimates.sort((a, b) => a.min - b.min)
+  for (const artistId of artistIds) { if (!seenArtists.has(artistId)) { estimates.push({ artistId, artistName: artistNames[artistId] ?? 'Artista', ...sizeBasedEstimate(Number(draft.size)), criteria: ['Faixa calculada pelo tamanho'], ruleId: undefined, source: 'default' }); seenArtists.add(artistId) } } estimates.sort((a, b) => a.min - b.min)
   return { estimates, manualReview }
 }
 

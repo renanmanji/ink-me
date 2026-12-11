@@ -71,7 +71,7 @@ export const screenTitles: Record<Screen, string> = {
   criar: 'Criar',
   valores: 'Valores',
   orcar: 'Orçar',
-  regras: 'Regras', pedidos: 'Pedidos', perfil: 'Perfil',
+  regras: 'Regras', pedidos: 'Pedidos', perfil: 'Perfil', respostas: 'Respostas',
 }
 
 export type Flash = {
