@@ -10,3 +10,27 @@
   Creating an optimized production build ...
 ✓ Compiled successfully in 4.0s
   Running TypeScript ...
+components/ink/artist-works.tsx(1,585): error TS2531: Object is possibly 'null'.
+components/ink/artist-works.tsx(1,1025): error TS18047: 'supabase' is possibly 'null'.
+components/ink/artist-works.tsx(1,1225): error TS18047: 'supabase' is possibly 'null'.
+components/ink/artist-works.tsx(1,1320): error TS18047: 'supabase' is possibly 'null'.
+components/ink/artist-works.tsx(1,1734): error TS18047: 'supabase' is possibly 'null'.
+components/ink/artist-works.tsx(1,1805): error TS18047: 'supabase' is possibly 'null'.
+components/ink/clients-screen.tsx(147,26): error TS2339: Property 'needs_in_person' does not exist on type 'QuoteRequestRow'.
+components/ink/clients-screen.tsx(147,86): error TS2339: Property 'artist_final_value' does not exist on type 'QuoteRequestRow'.
+components/ink/clients-screen.tsx(147,117): error TS2339: Property 'artist_final_value' does not exist on type 'QuoteRequestRow'.
+components/ink/clients-screen.tsx(147,502): error TS2339: Property 'artist_response' does not exist on type 'QuoteRequestRow'.
+components/ink/clients-screen.tsx(147,631): error TS2339: Property 'artist_response' does not exist on type 'QuoteRequestRow'.
+components/ink/orders-screen.tsx(116,69): error TS2304: Cannot find name 'displayEstimateForOrder'.
+components/ink/orders-screen.tsx(116,141): error TS2304: Cannot find name 'displayEstimateForOrder'.
+components/ink/orders-screen.tsx(153,156): error TS2552: Cannot find name 'setSelected'. Did you mean 'setSelectedId'?
+components/ink/orders-screen.tsx(153,169): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+components/ink/orders-screen.tsx(181,122): error TS2304: Cannot find name 'displayEstimateForOrder'.
+components/ink/orders-screen.tsx(181,263): error TS2339: Property 'artist_final_value' does not exist on type 'Order'.
+components/ink/orders-screen.tsx(181,347): error TS2339: Property 'needs_in_person' does not exist on type 'Order'.
+components/ink/orders-screen.tsx(181,405): error TS2339: Property 'artist_response' does not exist on type 'Order'.
+components/ink/orders-screen.tsx(181,812): error TS2304: Cannot find name 'supabase'.
+lib/ink-data.ts(68,14): error TS2741: Property 'respostas' is missing in type '{ inicio: string; projetos: string; criar: string; valores: string; orcar: string; regras: string; pedidos: string; perfil: string; }' but required in type 'Record<Screen, string>'.
+lib/pricing.ts(84,234): error TS2322: Type 'null' is not assignable to type 'string | undefined'.
+Failed to type check.
+
