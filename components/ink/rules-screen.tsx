@@ -69,15 +69,15 @@ export function RulesScreen() {
     load()
   }, [load])
 
-  const validate = (candidate: RuleForm): string | null => {
+  const parsePrice = (value: string): number => {   const normalized = value.trim().replace(/\s/g, '');   if (!normalized) return NaN;   return Number(normalized.includes(',') ? normalized.replace(/\./g, '').replace(',', '.') : normalized); };  const validate = (candidate: RuleForm): string | null => {
     const sizeMin = Number(candidate.size_min_cm)
     const sizeMax = Number(candidate.size_max_cm)
-    const priceMin = Number(candidate.price_min)
-    const priceMax = Number(candidate.price_max)
+    const priceMin = parsePrice(candidate.price_min)
+    const priceMax = parsePrice(candidate.price_max)
     if (!sizeMin || sizeMin <= 0) return 'Informe o tamanho mínimo em cm.'
-    if (sizeMax < sizeMin) return 'O tamanho máximo deve ser maior ou igual ao mínimo.'
-    if (!priceMin || priceMin <= 0) return 'Informe o valor mínimo em reais.'
-    if (priceMax < priceMin) return 'O valor máximo deve ser maior ou igual ao mínimo.'
+    if (!Number.isFinite(sizeMax) || sizeMax < sizeMin) return 'O tamanho máximo deve ser maior ou igual ao mínimo.'
+    if (!Number.isFinite(priceMin) || priceMin <= 0) return 'Informe o valor mínimo em reais (maior que zero).'
+    if (!Number.isFinite(priceMax) || priceMax < priceMin) return 'Informe o valor máximo em reais, maior ou igual ao mínimo.'
     for (const existing of rules) {
       if (existing.id === candidate.id || !existing.active) continue
       if (existing.style !== candidate.style) continue
@@ -107,8 +107,8 @@ export function RulesScreen() {
       style: form.style,
       size_min_cm: Number(form.size_min_cm),
       size_max_cm: Number(form.size_max_cm),
-      price_min: Number(form.price_min),
-      price_max: Number(form.price_max),
+      price_min: parsePrice(form.price_min),
+      price_max: parsePrice(form.price_max),
       place: form.place || null,
       complexity: form.complexity,
       color_mode: form.color_mode,
@@ -170,7 +170,7 @@ export function RulesScreen() {
       )}
 
       {form && (
-        <form onSubmit={saveRule} className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-md md:p-6">
+        <form noValidate onSubmit={saveRule} className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-md md:p-6">
           <h2 className="font-mono text-label-md font-bold uppercase text-primary">
             {form.id ? 'Editar regra' : 'Nova regra'}
           </h2>
@@ -202,11 +202,11 @@ export function RulesScreen() {
             </label>
             <label className="flex flex-col gap-1 text-body-sm text-on-surface-variant">
               Valor mínimo (R$)
-              <input type="number" min="1" step="10" required value={form.price_min} onChange={(e) => setForm({ ...form, price_min: e.target.value })} className={inputClass} />
+              <input type="number" min="0" step="any" inputMode="decimal" value={form.price_min} onChange={(e) => setForm({ ...form, price_min: e.target.value.replace(',', '.') })} className={inputClass} />
             </label>
             <label className="flex flex-col gap-1 text-body-sm text-on-surface-variant">
               Valor máximo (R$)
-              <input type="number" min="1" step="10" required value={form.price_max} onChange={(e) => setForm({ ...form, price_max: e.target.value })} className={inputClass} />
+              <input type="number" min="0" step="any" inputMode="decimal" value={form.price_max} onChange={(e) => setForm({ ...form, price_max: e.target.value.replace(',', '.') })} className={inputClass} />
             </label>
             <label className="flex flex-col gap-1 text-body-sm text-on-surface-variant">
               Complexidade
