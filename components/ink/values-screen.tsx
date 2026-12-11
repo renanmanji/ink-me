@@ -5,10 +5,10 @@ import { Chip, ScreenIntro } from './screen-intro'
 type Props = {
   draft: Draft
   onDraftChange: (patch: Partial<Draft>) => void
-  onRequestQuote: () => void
+  onRequestQuote: () => void; isAdmin?: boolean
 }
 
-export function ValuesScreen({ draft, onDraftChange, onRequestQuote }: Props) {
+export function ValuesScreen({ draft, onDraftChange, onRequestQuote, isAdmin = false }: Props) {
   const quote = estimate(draft)
 
   return (
@@ -80,7 +80,7 @@ export function ValuesScreen({ draft, onDraftChange, onRequestQuote }: Props) {
           </p>
           <button
             type="button"
-            onClick={onRequestQuote}
+            hidden={isAdmin} onClick={onRequestQuote}
             className="mt-2 inline-flex items-center justify-center gap-2 self-start rounded-lg bg-primary-container px-5 py-3 font-mono text-label-lg font-bold uppercase tracking-wider text-on-primary shadow-md transition-transform active:scale-95"
           >
             <Mail className="size-5" aria-hidden="true" /> Pedir orçamento
@@ -89,7 +89,7 @@ export function ValuesScreen({ draft, onDraftChange, onRequestQuote }: Props) {
       </div>
       <p className="flex items-start gap-2 rounded-lg bg-surface-container-low p-4 text-body-sm text-on-surface-variant">
         <CircleHelp className="mt-0.5 size-4 shrink-0 text-tertiary" aria-hidden="true" />
-        Estimativa informativa baseada em médias de mercado. Os valores variam por cidade e profissional.
+        Estimativa automática: regra do tatuador quando houver; sem regra, faixa padrão de R$ 200 a R$ 1.000 para qualquer região.
       </p>
     </div>
   )
