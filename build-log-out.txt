@@ -1,5 +1,0 @@
-supabase-type true
-ink-data true
-orders-top 'use client'; import { useCallback, useEffect, useState } from 'react' import { ArrowLeft, Calculator, Inbox, ReceiptText, UserRound } from 'lucide-react' import { getSupabase } from '@/lib/supabase' import { useAuth } from './auth-context' import type { Screen } from '@/lib/ink-data' import { DEFAULT_ESTIMATE_MAX, DEFAULT_ESTIMATE_MIN } from '@/lib/pricing'  type Order = {   id: string   name: string | null   city: 
-orders-selected ter?: string }) {   const { orders, setOrders, loading, error } = useOrders()   const [selectedId, setSelectedId] = useState<string | null>(null)   const [filter, setFilter] = useState(initialFilter)   const [saving, setSaving] = useState(false)   const [message, setMessage] = useState<string | null
-orders-setSelected 5057
