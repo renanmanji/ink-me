@@ -114,7 +114,7 @@ export function OrdersScreen({ initialFilter = 'Todos' }: { initialFilter?: stri
     // ao voltar para automática sem estimativa, entra a faixa padrão R$ 200–R$ 1.000.
     void patch(order, manual
       ? { manual_review: true }
-      : { manual_review: false, estimate_min: order.estimate_min ?? DEFAULT_ESTIMATE_MIN, estimate_max: order.estimate_max ?? DEFAULT_ESTIMATE_MAX })
+      : { manual_review: false, estimate_min: order.estimate_min ?? displayEstimateForOrder(order).min, estimate_max: order.estimate_max ?? displayEstimateForOrder(order).max })
   }
 
   if (selected) {

@@ -1,10 +1,3 @@
-OK clients-response-text
-OK orders-box
-OK nav
-OK app
-OK profile-works
-OK clients-works
-orders estimate_min at 718,1706,5581,6505,6525,9709,9816,12855
-CTX upabase       .from('quote_requests')       .select('id,name,city,style,place,size,color,briefing,notes,availability,hours,reference_count,status,manual_review,estimate_min,estimate_max,project_id,created_at')       .eq('recipient_id', user.id)       .order('created_at', { ascending: false })     if (queryError) setError(queryError.message)     else setOrders((data as Order[]) 
-CTX a' ? !order.manual_review : (order.status ?? 'Enviada') === filter))    async function patch(order: Order, changes: { status?: string; manual_review?: boolean; estimate_min?: number; estimate_max?: number }) { const supabase = getSupabase(); if (!supabase) { setMessage('Banco indisponível no momento.'); return }     setSaving(true); setMessage(null)     const { error: updateErr
-CTX a automática sem estimativa, entra a faixa padrão R$ 200–R$ 1.000.     void patch(order, manual       ? { manual_review: true }       : { manual_review: false, estimate_min: order.estimate_min ?? DEFAULT_ESTIMATE_MIN, estimate_max: order.estimate_max ?? DEFAULT_ESTIMATE_MAX })   }    if (selected) {     const manual = Boolean(selected.manual_review)     return (       <section 
+orders select false
+rules estimate_min count 2
+RULES-CTX iary-fixed' : 'bg-surface-container-highest text-on-surface'}`}>                     {request.status}                   </span>                   {request.manual_review || request.estimate_min === null ? (                     <span className="font-mono text-label-sm text-on-surface-variant">avaliação manual</span>                   ) : (                     <span className="font-mono text-label-md font-bold text-primary">               
