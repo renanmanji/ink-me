@@ -1,0 +1,12 @@
+# v21: anti-cache (espelho do netlify.toml e do next.config.mjs)
+/sw.js
+  Cache-Control: no-cache, no-store, must-revalidate
+
+/
+  Cache-Control: no-store, must-revalidate
+
+/auth/callback
+  Cache-Control: no-store, must-revalidate
+
+/auth/redefinir-senha
+  Cache-Control: no-store, must-revalidate
