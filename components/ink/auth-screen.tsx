@@ -17,9 +17,9 @@ const slugify = (value: string) =>
     .replace(/(^-|-$)/g, '')
 
 export function AuthScreen() {
-  const { signIn, signUp, resendConfirmation } = useAuth()
+  const { signIn, signUp, resendConfirmation, resetPassword } = useAuth()
   const dbReady = getSupabase() !== null; const missingVars = getMissingSupabaseVars()
-  const [mode, setMode] = useState<'login' | 'cadastro'>('login')
+  const [mode, setMode] = useState<'login' | 'cadastro' | 'recuperar'>('login')
   const [role, setRole] = useState<'admin' | 'cliente'>('admin')
   const [displayName, setDisplayName] = useState('')
   const [studioSlug, setStudioSlug] = useState('')
@@ -34,7 +34,7 @@ export function AuthScreen() {
     setBusy(true)
     setError(null)
     setNotice(null)
-    if (mode === 'login') {
+    if (mode === 'recuperar') { const result = await resetPassword(email); if (result.error) setError(result.error); else setNotice('Enviamos um link para o seu e-mail (verifique o spam) para criar uma nova senha.'); setBusy(false); return; }; if (mode === 'login') {
       const result = await signIn(email, password)
       if (result.error) {
         setError(result.error)
@@ -64,12 +64,12 @@ export function AuthScreen() {
           <Feather className="size-7" aria-hidden="true" />
         </span>
         <h1 className="font-serif text-headline-lg font-semibold text-on-surface">
-          {mode === 'login' ? 'Bem-vindo(a) de volta' : 'Crie sua conta'}
+          {mode === 'login' ? 'Bem-vindo(a) de volta' : mode === 'recuperar' ? 'Recuperar senha' : 'Crie sua conta'}
         </h1>
         <p className="max-w-sm text-body-md leading-relaxed text-on-surface-variant">
           {mode === 'login'
             ? 'Entre para acessar seus projetos de tatuagem guardados.'
-            : role === 'admin'
+            : mode === 'recuperar' ? 'Informe seu e-mail para receber o link de recuperação.' : role === 'admin'
               ? 'Administradores gerenciam a própria página e cadastram seus clientes.'
               : 'Clientes acessam a página do seu estúdio para acompanhar orçamentos.'}
         </p>
@@ -161,8 +161,9 @@ export function AuthScreen() {
             placeholder="voce@email.com"
           />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="auth-password" className="font-mono text-label-sm font-bold uppercase text-primary">
+        {mode !== 'recuperar' && (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor="auth-password" className="font-mono text-label-sm font-bold uppercase text-primary">
             Senha
           </label>
           <input
@@ -175,8 +176,9 @@ export function AuthScreen() {
             onChange={(e) => setPassword(e.target.value)}
             className={inputClass}
             placeholder="Mínimo de 6 caracteres"
-          />
-        </div>
+      />
+    </div>
+    )}
         {error && (
           <div role="alert" className="rounded-lg bg-error-container px-4 py-3 text-body-sm text-on-error-container">
             {error}
@@ -206,13 +208,13 @@ export function AuthScreen() {
           disabled={busy}
           className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-primary-container px-6 py-3.5 font-mono text-label-lg font-bold uppercase tracking-wider text-on-primary shadow-md transition-all hover:-translate-y-0.5 hover:shadow-xl active:scale-95 disabled:opacity-50"
         >
-          {mode === 'login' ? <LogIn className="size-5" aria-hidden="true" /> : <UserPlus className="size-5" aria-hidden="true" />}
-          {busy ? 'Aguarde…' : mode === 'login' ? 'Entrar' : 'Criar conta'}
+          {mode === 'login' ? <LogIn className="size-5" aria-hidden="true" /> : mode === 'recuperar' ? <MailCheck className="size-5" aria-hidden="true" /> : <UserPlus className="size-5" aria-hidden="true" />}
+          {busy ? 'Aguarde…' : mode === 'login' ? 'Entrar' : mode === 'recuperar' ? 'Enviar link de recuperação' : 'Criar conta'}
         </button>
-      </form>
+      {mode === 'login' && (<button type="button" onClick={() => { setMode('recuperar'); setError(null); setNotice(null); }} className="self-center text-body-sm font-bold text-primary underline underline-offset-4">Esqueci minha senha</button>)} </form>
 
       <p className="text-center text-body-sm text-on-surface-variant">
-        {mode === 'login' ? 'Ainda não tem conta? ' : 'Já tem uma conta? '}
+        {mode === 'login' ? 'Ainda não tem conta? ' : mode === 'recuperar' ? 'Lembrou a senha? ' : 'Já tem uma conta? '}
         <button
           type="button"
           onClick={() => {
@@ -222,7 +224,7 @@ export function AuthScreen() {
           }}
           className="font-bold text-primary underline underline-offset-4"
         >
-          {mode === 'login' ? 'Cadastre-se' : 'Faça login'}
+          {mode === 'login' ? 'Cadastre-se' : mode === 'recuperar' ? 'Voltar para o login' : 'Faça login'}
         </button>
       </p>
     </div>
