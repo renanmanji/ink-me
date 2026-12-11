@@ -10,3 +10,11 @@
   Creating an optimized production build ...
 ✓ Compiled successfully in 3.8s
   Running TypeScript ...
+components/ink/orders-screen.tsx(116,69): error TS2304: Cannot find name 'displayEstimateForOrder'.
+components/ink/orders-screen.tsx(116,141): error TS2304: Cannot find name 'displayEstimateForOrder'.
+components/ink/orders-screen.tsx(181,122): error TS2304: Cannot find name 'displayEstimateForOrder'.
+components/ink/orders-screen.tsx(181,263): error TS2339: Property 'artist_final_value' does not exist on type 'Order'.
+components/ink/orders-screen.tsx(181,347): error TS2339: Property 'needs_in_person' does not exist on type 'Order'.
+components/ink/orders-screen.tsx(181,405): error TS2339: Property 'artist_response' does not exist on type 'Order'.
+Failed to type check.
+
