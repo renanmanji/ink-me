@@ -9,21 +9,21 @@ type Props = {
 
 const recommendedColor: Record<TattooStyle, InkColor> = {
   'Fine line': 'Preto e Cinza',
-  'Old School': 'Colorida Tons Terrosos',
-  Neotradicional: 'Colorida Tons Terrosos',
-  Blackwork: 'Sépia',
-  Tribal: 'Sépia',
-  Dotwork: 'Sépia',
+  'Old School': 'Colorido',
+  Neotradicional: 'Colorido',
+  Blackwork: 'Blackwork',
+  Tribal: 'Blackwork',
+  Dotwork: 'Blackwork',
   Realismo: 'Preto e Cinza',
-  Aquarela: 'Colorida Tons Terrosos',
-  'New School': 'Colorida Tons Terrosos',
-  Anime: 'Colorida Tons Terrosos',
+  Aquarela: 'Colorido',
+  'New School': 'Colorido',
+  Anime: 'Colorido',
 }
 
 const swatches: Record<InkColor, string[]> = {
-  'Colorida Tons Terrosos': ['bg-primary-container', 'bg-tertiary', 'bg-secondary-fixed'],
   'Preto e Cinza': ['bg-on-surface', 'bg-outline', 'bg-outline-variant'],
-  'Sépia': ['bg-on-surface'],
+  'Colorido': ['bg-red-500', 'bg-yellow-400', 'bg-blue-600'],
+  'Blackwork': ['bg-black', 'bg-neutral-900', 'bg-neutral-950'],
 }
 
 export function StyleStep({ draft, onDraftChange }: Props) {
