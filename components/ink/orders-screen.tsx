@@ -44,7 +44,7 @@ function useOrders() {
     setLoading(true)
     const { data, error: queryError } = await supabase
       .from('quote_requests')
-      .select('id,name,city,style,place,size,color,briefing,notes,availability,hours,reference_count,status,manual_review,estimate_min,estimate_max,project_id,created_at')
+      .select('id,name,city,style,place,size,color,briefing,notes,availability,hours,reference_count,status,manual_review,estimate_min,estimate_max,artist_response,artist_final_value,needs_in_person,project_id,created_at')
       .eq('recipient_id', user.id)
       .order('created_at', { ascending: false })
     if (queryError) setError(queryError.message)

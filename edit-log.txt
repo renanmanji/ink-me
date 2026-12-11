@@ -1,3 +1,0 @@
-orders select false
-rules estimate_min count 2
-RULES-CTX iary-fixed' : 'bg-surface-container-highest text-on-surface'}`}>                     {request.status}                   </span>                   {request.manual_review || request.estimate_min === null ? (                     <span className="font-mono text-label-sm text-on-surface-variant">avaliação manual</span>                   ) : (                     <span className="font-mono text-label-md font-bold text-primary">               
