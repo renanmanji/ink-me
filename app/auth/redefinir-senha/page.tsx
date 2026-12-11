@@ -19,14 +19,47 @@ export default function RedefinirSenhaPage() {
   const [hasSession, setHasSession] = useState<boolean | null>(null)
 
   useEffect(() => {
-    const supabase = getSupabase()
-    if (!supabase) {
-      setHasSession(false)
-      return
+    let cancelled = false
+    async function resolveRecoverySession() {
+      const supabase = getSupabase()
+      if (!supabase) {
+        if (!cancelled) setHasSession(false)
+        return
+      }
+      try {
+        const params = new URLSearchParams(window.location.search)
+        const code = params.get('code')
+        const tokenHash = params.get('token_hash')
+        const type = params.get('type')
+        const hash = new URLSearchParams(window.location.hash.slice(1))
+        const accessToken = hash.get('access_token')
+        const refreshToken = hash.get('refresh_token')
+        if (code) {
+          const { error } = await supabase.auth.exchangeCodeForSession(code)
+          if (error) throw error
+        } else if (tokenHash && type) {
+          const { error } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: type as 'recovery' | 'email',
+          })
+          if (error) throw error
+        } else if (accessToken && refreshToken) {
+          const { error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          })
+          if (error) throw error
+        }
+        const { data } = await supabase.auth.getSession()
+        if (!cancelled) setHasSession(Boolean(data.session))
+      } catch {
+        if (!cancelled) setHasSession(false)
+      }
     }
-    supabase.auth.getSession().then(({ data }) => {
-      setHasSession(Boolean(data.session))
-    })
+    resolveRecoverySession()
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -50,7 +83,9 @@ export default function RedefinirSenhaPage() {
     const { error } = await supabase.auth.updateUser({ password })
     setBusy(false)
     if (error) {
-      setError('Não foi possível alterar a senha. Peça um novo link de recuperação na tela de login.')
+      setError(
+        `Não foi possível alterar a senha (${error.message}). Peça um novo link de recuperação na tela de login.`
+      )
       return
     }
     setNotice('Senha alterada com sucesso! Você já pode entrar com a nova senha.')
@@ -71,7 +106,8 @@ export default function RedefinirSenhaPage() {
         <div className="flex w-full max-w-md flex-col gap-4 rounded-xl bg-surface-container-lowest p-6 text-center">
           <h1 className="font-serif text-headline-lg font-semibold text-on-surface">Link inválido ou expirado</h1>
           <p className="text-body-md leading-relaxed text-on-surface-variant">
-            Não encontramos uma sessão válida de recuperação de senha. Volte à tela de login e peça um novo link de recuperação.
+            Não encontramos uma sessão válida de recuperação de senha. Volte à tela de login e peça um novo link de
+            recuperação.
           </p>
           <Link href="/" className="font-bold text-primary underline underline-offset-4">
             Voltar para o login
@@ -89,7 +125,9 @@ export default function RedefinirSenhaPage() {
             <KeyRound className="size-7" aria-hidden="true" />
           </span>
           <h1 className="font-serif text-headline-lg font-semibold text-on-surface">Redefinir senha</h1>
-          <p className="max-w-sm text-body-md leading-relaxed text-on-surface-variant">Crie uma nova senha para a sua conta.</p>
+          <p className="max-w-sm text-body-md leading-relaxed text-on-surface-variant">
+            Crie uma nova senha para a sua conta.
+          </p>
         </div>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 rounded-xl bg-surface-container-lowest p-6">
           <div className="flex flex-col gap-1.5">
