@@ -55,7 +55,7 @@ export function EstimateScreen({ draft, briefing, referenceCount, onBack, onRequ
       .in('id', adminIds)
     const names: Record<string, string> = {}
     for (const artist of (artists as { id: string; display_name: string }[]) ?? []) names[artist.id] = artist.display_name
-    const result = computeEstimates(draft, (rules as QuoteRuleRow[]) ?? [], names)
+    const result = computeEstimates(draft, (rules as QuoteRuleRow[]) ?? [], names, adminIds)
     setEstimates(result.estimates)
     setManualReview(result.manualReview)
     setLoading(false)
@@ -70,7 +70,7 @@ export function EstimateScreen({ draft, briefing, referenceCount, onBack, onRequ
       <ScreenIntro
         eyebrow="ESTIMATIVA DE VALORES & PROPORÇÕES"
         title="Quanto fica, por artista."
-        description="Calculamos com as regras ativas de cada tatuador que você acompanha. Estimativa — não preço final."
+        description="Estimativa automática sempre disponível: vale a regra do tatuador quando houver; sem regra para estilo, região ou tamanho, usamos a faixa padrão de R$ 200 a R$ 1.000 para qualquer região. Estimativa — não preço final."
       />
       {error && (
         <div role="alert" className="rounded-lg bg-error-container px-4 py-3 text-body-sm text-on-error-container">
@@ -97,7 +97,7 @@ export function EstimateScreen({ draft, briefing, referenceCount, onBack, onRequ
                       {brl(estimate.min)} — {brl(estimate.max)}
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <p className="text-label-sm font-semibold text-primary">{estimate.source === 'default' ? 'Automática · faixa padrão R$ 200–R$ 1.000' : 'Automática · regra do tatuador'}</p><div className="flex flex-wrap gap-1.5">
                     {estimate.criteria.map((criterion) => (
                       <span key={criterion} className="rounded border border-outline-variant/40 px-2 py-0.5 font-mono text-label-sm text-on-surface-variant">
                         {criterion}
