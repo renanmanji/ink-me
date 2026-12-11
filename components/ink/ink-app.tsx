@@ -201,7 +201,7 @@ export function InkApp() {
       <main className="relative flex w-full flex-1 flex-col pb-24 pt-16 md:pb-12">
         <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pb-10 pt-4 md:px-8 md:pt-8">
           {profile?.role === 'cliente' ? (
-            screen === 'inicio' ? <ClientsScreen /> : null
+            screen === 'inicio' ? <ClientsScreen focusResponses={screen === 'respostas'} /> : null
           ) : (
             <>
               {screen === 'inicio' && <AdminHomeScreen onNavigate={(next, filter) => { setOrdersFilter(filter ?? 'Todos'); handleNav(next); }} />}{false && (

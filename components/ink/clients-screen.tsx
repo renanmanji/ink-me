@@ -122,7 +122,7 @@ export function ClientsScreen({ focusResponses = false }: { focusResponses?: boo
       </form>
 
       <section className="flex flex-col gap-2" aria-label="{focusResponses ? 'Respostas recebidas' : 'Orçamentos recebidos'}">
-        <h2 className="font-mono text-label-md font-bold uppercase text-on-surface-variant">Orçamentos recebidos</h2>
+        {admin ? <ArtistWorks artistId={admin.id} /> : null}<h2 className="font-mono text-label-md font-bold uppercase text-on-surface-variant">{focusResponses ? 'Respostas recebidas' : 'Orçamentos recebidos'}</h2>
         {loading ? (
           <div className="h-16 animate-pulse rounded-xl bg-surface-container-lowest" />
         ) : quotes.length === 0 ? (
@@ -142,9 +142,7 @@ export function ClientsScreen({ focusResponses = false }: { focusResponses?: boo
                   </span>
                 </span>
                 <span className="shrink-0 font-mono text-label-md font-bold text-primary">
-                  {quote.estimate_min !== null && quote.estimate_max !== null
-                    ? `${brl(quote.estimate_min)} — ${brl(quote.estimate_max)}`
-                    : 'Avaliação manual'}<span className="block text-label-sm font-semibold text-on-surface-variant">{quote.status === 'Respondida' ? 'Resposta do tatuador recebida' : 'Aguardando resposta do tatuador'}</span>{quote.artist_response ? <span className="mt-2 block rounded-xl bg-surface-container-low px-3 py-2 text-body-md text-on-surface">{quote.artist_response}</span> : null}
+                  {quote.needs_in_person ? 'Orçamento presencial necessário' : quote.artist_final_value ? brl(quote.artist_final_value) : quote.estimate_min !== null && quote.estimate_max !== null ? brl(displayEstimateForOrder(quote).min) + ' — ' + brl(displayEstimateForOrder(quote).max) : 'Avaliação manual'}<span className="block text-label-sm font-semibold text-on-surface-variant">{quote.status === 'Respondida' ? 'Resposta do tatuador recebida' : 'Aguardando resposta do tatuador'}</span>{quote.artist_response ? <span className="mt-2 block rounded-xl bg-surface-container-low px-3 py-2 text-body-md text-on-surface">{quote.artist_response}</span> : null}
                 </span>
               </li>
             ))}

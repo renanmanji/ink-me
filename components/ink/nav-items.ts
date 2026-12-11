@@ -9,7 +9,7 @@ export const clientNavItems: NavItem[] = [
   { id: 'projetos', label: 'Projetos', icon: PenTool, badge: '3' },
   { id: 'criar', label: 'Criar', icon: WandSparkles },
   { id: 'valores', label: 'Valores', icon: Calculator },
-  { id: 'orcar', label: 'Orçar', icon: Mail },
+  { id: 'orcar', label: 'Orçar', icon: Mail }, { id: 'respostas', label: 'Respostas', icon: MessagesSquare },
 ]
 
 // Navegação do tatuador (admin): gestão, sem criar projeto nem pedir orçamento.
