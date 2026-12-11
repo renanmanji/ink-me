@@ -1,4 +1,5 @@
 'use client';
+import { displayEstimateForOrder } from '@/lib/pricing';
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowLeft, Calculator, Inbox, ReceiptText, UserRound } from 'lucide-react'
 import { getSupabase } from '@/lib/supabase'
@@ -22,7 +23,7 @@ type Order = {
   status: string | null
   manual_review: boolean | null
   estimate_min: number | null
-  estimate_max: number | null
+  estimate_max: number | null; artist_response: string | null; artist_final_value: number | null; needs_in_person: boolean | null
   project_id: string | null
   created_at: string
 }
