@@ -146,7 +146,7 @@ export function InkApp() {
       elements: [],
       avoid: '',
       style: flash.style,
-      color: flash.style === 'Old School' ? 'Colorida Tons Terrosos' : 'Sépia',
+      color: flash.style === 'Old School' ? 'Colorido' : 'Blackwork',
       place: flash.place,
       size: flash.size,
     })
