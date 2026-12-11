@@ -33,7 +33,7 @@ export function StyleStep({ draft, onDraftChange }: Props) {
     <div className="flex flex-col gap-6">
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 flex w-full items-center justify-between font-mono text-label-sm font-bold uppercase text-on-surface">
-          <span>Estilo // Agulha & tinta</span>
+          <span>Estilo // Curadoria</span>
           <span className="text-primary">1 selecionado</span>
         </legend>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
