@@ -287,7 +287,7 @@ export function InkApp() {
             />
           )}
           {screen === 'valores' && (
-            <ValuesScreen draft={draft} onDraftChange={updateDraft} onRequestQuote={() => navigate('orcar')} />
+            <ValuesScreen draft={draft} onDraftChange={updateDraft} isAdmin={isAdmin} onRequestQuote={() => handleNav('orcar')} />
           )}
           {screen === 'orcar' && <QuoteScreen draft={draft} projectId={activeProjectId} />}
         </div>
