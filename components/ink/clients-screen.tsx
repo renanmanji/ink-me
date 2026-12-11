@@ -9,7 +9,7 @@ import { ScreenIntro } from './screen-intro'
 
 type AdminProfile = { id: string; display_name: string; studio_slug: string | null }
 
-export function ClientsScreen() {
+export function ClientsScreen({ focusResponses = false }: { focusResponses?: boolean }) {
   const { user, refreshProfile } = useAuth()
   const [slug, setSlug] = useState('')
   const [admin, setAdmin] = useState<AdminProfile | null>(null)
@@ -144,7 +144,7 @@ export function ClientsScreen() {
                 <span className="shrink-0 font-mono text-label-md font-bold text-primary">
                   {quote.estimate_min !== null && quote.estimate_max !== null
                     ? `${brl(quote.estimate_min)} — ${brl(quote.estimate_max)}`
-                    : 'Avaliação manual'}<span className="block text-label-sm font-semibold text-on-surface-variant">{quote.status === 'Respondida' ? 'Resposta do tatuador recebida' : 'Aguardando resposta do tatuador'}</span>
+                    : 'Avaliação manual'}<span className="block text-label-sm font-semibold text-on-surface-variant">{quote.status === 'Respondida' ? 'Resposta do tatuador recebida' : 'Aguardando resposta do tatuador'}</span>{quote.artist_response ? <span className="mt-2 block rounded-xl bg-surface-container-low px-3 py-2 text-body-md text-on-surface">{quote.artist_response}</span> : null}
                 </span>
               </li>
             ))}

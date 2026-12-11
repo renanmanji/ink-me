@@ -81,7 +81,7 @@ export const DEFAULT_ESTIMATE_MIN = 200; export const DEFAULT_ESTIMATE_MAX = 100
     seenArtists.add(rule.artist_id)
   }
 
-  for (const artistId of artistIds) { if (!seenArtists.has(artistId)) { estimates.push({ artistId, artistName: artistNames[artistId] ?? 'Artista', min: DEFAULT_ESTIMATE_MIN, max: DEFAULT_ESTIMATE_MAX, criteria: ['Faixa padrão do estúdio', 'Qualquer região'], source: 'default' }); seenArtists.add(artistId) } } estimates.sort((a, b) => a.min - b.min)
+  for (const artistId of artistIds) { if (!seenArtists.has(artistId)) { estimates.push({ artistId, artistName: artistNames[artistId] ?? 'Artista', ...sizeBasedEstimate(Number(draft.size)), criteria: ['Faixa calculada pelo tamanho'], ruleId: null, source: 'default' }); seenArtists.add(artistId) } } estimates.sort((a, b) => a.min - b.min)
   return { estimates, manualReview }
 }
 
@@ -112,3 +112,5 @@ export function buildBriefing(
   }
   return lines.join('\n')
 }
+
+export function parseSizeCm(size: string | number | null | undefined): number { const n = typeof size === 'number' ? size : parseFloat(String(size ?? '').replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : 14; } export function sizeBasedEstimate(sizeCm: number, priceMin = DEFAULT_ESTIMATE_MIN, priceMax = DEFAULT_ESTIMATE_MAX) { const size = Math.min(30, Math.max(3, sizeCm || 14)); const scale = (size - 3) / 27; const mid = priceMin + (priceMax - priceMin) * scale; const spread = (priceMax - priceMin) * 0.15; const round10 = (v: number) => Math.max(10, Math.round(v / 10) * 10); return { min: round10(mid - spread), max: round10(mid + spread) }; } export function displayEstimateForOrder(order: { estimate_min?: number | null; estimate_max?: number | null; size?: string | number | null }) { const min = Number(order.estimate_min ?? 0); const max = Number(order.estimate_max ?? 0); if (!min || !max || (min === DEFAULT_ESTIMATE_MIN && max === DEFAULT_ESTIMATE_MAX)) return sizeBasedEstimate(parseSizeCm(order.size)); return { min, max }; }

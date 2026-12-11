@@ -55,7 +55,7 @@ function useOrders() {
   return { orders, setOrders, loading, error, load }
 }
 
-export function AdminHomeScreen({ onNavigate }: { onNavigate: (screen: Screen) => void }) {
+export function AdminHomeScreen({ onNavigate }: { onNavigate: (screen: Screen, filter?: string) => void }) {
   const { profile } = useAuth()
   const { orders, loading } = useOrders()
   const pending = orders.filter((order) => (order.status ?? 'Enviada') !== 'Respondida').length
@@ -91,7 +91,7 @@ export function AdminHomeScreen({ onNavigate }: { onNavigate: (screen: Screen) =
   )
 }
 
-export function OrdersScreen() {
+export function OrdersScreen({ initialFilter = 'Todos' }: { initialFilter?: string }) {
   const { orders, setOrders, loading, error } = useOrders()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [filter, setFilter] = useState('Todos')
@@ -179,3 +179,5 @@ export function OrdersScreen() {
     </section>
   )
 }
+
+function ArtistResponseBox({ order, onSaved }: { order: Order; onSaved: (patch: Partial<Order>) => void }) { const est = displayEstimateForOrder(order); const mid = Math.round(((est.min + est.max) / 2) / 10) * 10; const [value, setValue] = useState(String(order.artist_final_value ?? mid)); const [inPerson, setInPerson] = useState(Boolean(order.needs_in_person)); const [text, setText] = useState(order.artist_response ?? ''); const [saving, setSaving] = useState(false); const [msg, setMsg] = useState(''); async function save() { setSaving(true); setMsg(''); const finalValue = inPerson ? null : (Number(String(value).replace(',', '.')) || null); const patch = { artist_response: text.trim() || null, artist_final_value: finalValue, needs_in_person: inPerson, status: 'Respondida' }; const { error } = await supabase.from('quote_requests').update({ ...patch, updated_at: new Date().toISOString() }).eq('id', order.id); setSaving(false); if (error) { setMsg('Não foi possível salvar: ' + error.message); return; } onSaved(patch); setMsg('Resposta salva e enviada ao cliente.'); } return (<div className="mt-5 rounded-2xl bg-white p-4 text-[#2b1518]"><p className="text-label-md font-bold">Avaliação pelo tamanho {order.size ? '(' + order.size + ')' : ''}</p><p className="mt-1 text-headline-sm font-bold text-[#7c2736]">{money(est.min)} — {money(est.max)}</p><div className="mt-3 flex flex-wrap gap-2"><button type="button" onClick={() => { setInPerson(false); setValue(String(est.min)); }} className="rounded-full border border-[#7c2736] px-3 py-1.5 text-label-md font-semibold">Usar {money(est.min)}</button><button type="button" onClick={() => { setInPerson(false); setValue(String(mid)); }} className="rounded-full border border-[#7c2736] px-3 py-1.5 text-label-md font-semibold">Média {money(mid)}</button><button type="button" onClick={() => { setInPerson(false); setValue(String(est.max)); }} className="rounded-full border border-[#7c2736] px-3 py-1.5 text-label-md font-semibold">Usar {money(est.max)}</button></div><label className="mb-1.5 mt-4 block text-label-md font-semibold">Valor final determinado (R$)</label><input inputMode="decimal" disabled={inPerson} value={value} onChange={(e) => setValue(e.target.value)} className="w-full rounded-xl border px-3 py-2.5 disabled:opacity-50" placeholder="Ex.: 450" /><label className="mt-3 flex items-center gap-2 text-body-md font-semibold"><input type="checkbox" checked={inPerson} onChange={(e) => setInPerson(e.target.checked)} className="h-5 w-5" /> Necessário orçamento presencial</label><label className="mb-1.5 mt-4 block text-label-md font-semibold">Resposta ao cliente</label><textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} placeholder="Escreva a resposta para o cliente..." className="w-full resize-none rounded-xl border px-3 py-2.5" />{msg ? <p className="mt-2 text-body-md font-semibold">{msg}</p> : null}<button type="button" disabled={saving} onClick={save} className="mt-4 w-full rounded-full bg-[#7c2736] py-3 font-bold text-white disabled:opacity-60">{saving ? 'Salvando...' : 'Salvar resposta'}</button></div>); }

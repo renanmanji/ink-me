@@ -1,4 +1,4 @@
-export type Screen = 'inicio' | 'projetos' | 'criar' | 'valores' | 'orcar' | 'regras' | 'pedidos' | 'perfil'
+export type Screen = 'inicio' | 'projetos' | 'criar' | 'valores' | 'orcar' | 'regras' | 'pedidos' | 'perfil' | 'respostas'
 
 export type TattooStyle =
   | 'Fine line'

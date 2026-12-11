@@ -204,7 +204,7 @@ export function InkApp() {
             screen === 'inicio' ? <ClientsScreen /> : null
           ) : (
             <>
-              {screen === 'inicio' && <AdminHomeScreen onNavigate={handleNav} />}{false && (
+              {screen === 'inicio' && <AdminHomeScreen onNavigate={(next, filter) => { setOrdersFilter(filter ?? 'Todos'); handleNav(next); }} />}{false && (
                 <HomeScreen
                   draft={draft}
                   draftTitle={draftTitle}
@@ -215,7 +215,7 @@ export function InkApp() {
                   onUseFlash={applyFlash}
                 />
               )}
-              {screen === 'pedidos' && <OrdersScreen />}{screen === 'regras' && <RulesScreen />}{screen === 'perfil' && <ProfileScreen />}
+              {screen === 'pedidos' && <OrdersScreen key={ordersFilter} initialFilter={ordersFilter} />}{screen === 'regras' && <RulesScreen />}{screen === 'perfil' && <ProfileScreen />}
             </>
           )}
           {!isAdmin && screen === 'projetos' && (
