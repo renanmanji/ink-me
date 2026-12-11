@@ -16,7 +16,7 @@ type AuthState = {
   profile: Profile | null
   loading: boolean
   signIn: (email: string, password: string) => Promise<{ error: string | null }>
-  resendConfirmation: (email: string) => Promise<{ error: string | null }>
+  resendConfirmation: (email: string) => Promise<{ error: string | null }>; resetPassword: (email: string) => Promise<{ error: string | null }>
   signUp: (email: string, password: string, role: 'admin' | 'cliente', displayName: string, studioSlug: string) => Promise<{ error: string | null }>
   signOut: () => Promise<void>
   refreshProfile: () => Promise<void>
@@ -27,7 +27,7 @@ const AuthContext = createContext<AuthState>({
   profile: null,
   loading: true,
   signIn: async () => ({ error: 'Banco de dados não configurado neste ambiente.' }),
-  resendConfirmation: async () => ({ error: 'Banco de dados não configurado neste ambiente.' }),
+  resendConfirmation: async () => ({ error: 'Banco de dados não configurado neste ambiente.' }), resetPassword: async () => ({ error: 'Banco de dados não configurado neste ambiente.' }),
   signUp: async () => ({ error: 'Banco de dados não configurado neste ambiente.' }),
   signOut: async () => {},
   refreshProfile: async () => {},
@@ -128,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: null }
   }
 
-  const signOut = async () => {
+  const resetPassword = async (email: string) => { const client = getSupabase(); if (!client) return { error: 'Banco de dados não configurado neste ambiente.' }; const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback?next=/auth/redefinir-senha` }); if (error) return { error: 'Não foi possível enviar o link de recuperação. Tente novamente.' }; return { error: null }; }; const signOut = async () => {
     const client = getSupabase()
     if (!client) return
     await client.auth.signOut()
@@ -136,7 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user: session?.user ?? null, profile, loading, signIn, signUp, signOut, resendConfirmation, refreshProfile }}>
+    <AuthContext.Provider value={{ user: session?.user ?? null, profile, loading, signIn, signUp, signOut, resendConfirmation, resetPassword, refreshProfile }}>
       {children}
     </AuthContext.Provider>
   )
