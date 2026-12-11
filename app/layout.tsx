@@ -1,20 +1,54 @@
-import { Analytics } from '@vercel/analytics/next'
-import type { Metadata, Viewport } from 'next'
-import { Playfair_Display, Plus_Jakarta_Sans, Space_Mono } from 'next/font/google'
-import './globals.css'
+import type { Metadata, Viewport } from 'next';
+import {
+  Playfair_Display,
+  Plus_Jakarta_Sans,
+  Space_Mono,
+} from 'next/font/google';
+import './globals.css';
 
-const playfair = Playfair_Display({ subsets: ['latin'], weight: ['600', '700'], variable: '--font-playfair' })
-const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], weight: ['400', '500', '600', '700'], variable: '--font-jakarta' })
-const spaceMono = Space_Mono({ subsets: ['latin'], weight: ['400', '700'], variable: '--font-space-mono' })
-import { PwaRegister } from './pwa-register'
+// v21: fontes sem preload e com display swap, para nao bloquear a
+// primeira tela no WebView do iOS. O Analytics foi removido
+// temporariamente pelo mesmo motivo (era carregado no layout).
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-playfair',
+  display: 'swap',
+  preload: false,
+});
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-jakarta',
+  display: 'swap',
+  preload: false,
+});
+
+const spaceMono = Space_Mono({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  variable: '--font-space-mono',
+  display: 'swap',
+  preload: false,
+});
+
+import { PwaRegister } from './pwa-register';
 
 export const metadata: Metadata = {
   title: 'INK ME — Seu Studio & Sketchbook',
-  description: 'Transforme ideias em projetos de tatuagem com referências, proporções e estimativa de valores.',
+  description:
+    'Transforme ideias em projetos de tatuagem com referências, proporções e estimativa de valor.',
   applicationName: 'INK ME',
   manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'INK ME' },
-  formatDetection: { telephone: false },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'INK ME',
+  },
+  formatDetection: {
+    telephone: false,
+  },
   generator: 'v0.app',
   icons: {
     icon: [
@@ -33,7 +67,7 @@ export const metadata: Metadata = {
     ],
     apple: '/apple-icon.png',
   },
-}
+};
 
 export const viewport: Viewport = {
   colorScheme: 'light',
@@ -42,20 +76,22 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: 'cover',
-}
+};
 
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
+  children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={`bg-background ${playfair.variable} ${jakarta.variable} ${spaceMono.variable}`}>
+    <html
+      lang="pt-BR"
+      className={`bg-background ${playfair.variable} ${jakarta.variable} ${spaceMono.variable}`}
+    >
       <body className="font-sans antialiased">
         <PwaRegister />
         {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
-  )
+  );
 }
