@@ -136,7 +136,7 @@ export function OrdersScreen() {
             <div><dt className="font-semibold">Referências</dt><dd>{selected.reference_count ?? 0} referência(s){selected.project_id ? ' · projeto vinculado' : ''}</dd></div>
           </dl>
           <div><h2 className="text-title-md font-bold">Prompt / briefing</h2><p className="whitespace-pre-wrap text-body-md">{selected.briefing || selected.notes || 'Sem briefing informado.'}</p></div>
-          <div className="rounded-2xl bg-surface-container-low p-4">
+          <div className="rounded-2xl bg-[#f8f2ef] p-4">
             <h2 className="text-title-md font-bold">Avaliação do orçamento</h2>
             <p className="mb-3 text-body-sm opacity-80">Alterne entre Automática e Manual nos dois sentidos — a escolha é gravada e pode ser revertida a qualquer momento.</p>
             <div className="grid grid-cols-2 gap-2">
@@ -151,7 +151,7 @@ export function OrdersScreen() {
           </div>
           <div>
             <h2 className="text-title-md font-bold">Resposta ao cliente</h2>
-            <textarea disabled rows={3} placeholder="A resposta escrita entra quando a coluna artist_response existir no banco." className="mt-2 w-full rounded-2xl border border-outline-variant bg-surface-container-low p-3 text-body-md" />
+            <textarea disabled rows={3} placeholder="A resposta escrita entra quando a coluna artist_response existir no banco." className="mt-2 w-full rounded-2xl border border-outline-variant bg-[#f8f2ef] p-3 text-body-md" />
             <p className="text-body-sm opacity-70">Estrutura pronta na tela; falta a coluna <code>artist_response</code> em <code>quote_requests</code> para gravar e exibir a resposta. Status e avaliação já gravam normalmente.</p>
           </div>
           {message ? <p className="text-body-sm font-semibold text-primary">{message}</p> : null}
