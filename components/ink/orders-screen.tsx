@@ -1,6 +1,4 @@
 'use client';
-'use client'
-
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowLeft, Calculator, Inbox, ReceiptText, UserRound } from 'lucide-react'
 import { getSupabase } from '@/lib/supabase'

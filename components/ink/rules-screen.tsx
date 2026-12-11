@@ -1,6 +1,6 @@
 'use client';
 import { displayEstimateForOrder } from '@/lib/pricing';
-'use client'
+
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { CircleCheck, Plus, Power } from 'lucide-react'
