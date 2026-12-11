@@ -1,20 +1,26 @@
-const CACHE = 'ink-me-v1'
-const SHELL = ['/', '/manifest.webmanifest', '/icon.svg']
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)))
+// Service worker de LIMPEZA.
+// O service worker antigo guardava o HTML de '/' e os chunks em cache
+// (cache 'ink-me-v1', sem versao). Depois de cada publicacao os hashes
+// dos chunks mudam, entao o celular servia HTML velho apontando para
+// chunks inexistentes e a pagina inicial quebrava no iPhone.
+// Este arquivo nao cacheia nada: ao ativar, apaga TODOS os caches e
+// passa a buscar tudo direto da rede. Celulares com o SW antigo
+// instalado recebem este arquivo na checagem de atualizacao e se limpam.
+self.addEventListener('install', () => {
   self.skipWaiting()
 })
+
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)))))
-  self.clients.claim()
+  event.waitUntil(
+    (async () => {
+      const keys = await caches.keys()
+      await Promise.all(keys.map((key) => caches.delete(key)))
+      await self.clients.claim()
+    })(),
+  )
 })
+
+// Rede direta, sem cache: nunca guardar HTML nem chunks.
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return
-  event.respondWith(fetch(event.request).then((response) => {
-    if (response.ok) {
-      const copy = response.clone()
-      caches.open(CACHE).then((cache) => cache.put(event.request, copy))
-    }
-    return response
-  }).catch(async () => (await caches.match(event.request)) || (event.request.mode === 'navigate' ? caches.match('/') : Response.error())))
+  event.respondWith(fetch(event.request))
 })
