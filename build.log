@@ -2,15 +2,3 @@
 > my-project@0.1.0 build
 > next build --webpack
 
-▲ Next.js 16.4.6 (webpack)
-- Environments: .env
-✓ Running next.config.mjs took 32ms
-  Skipping creating a lockfile at /home/project/.next/lock because we're using WASM bindings
-
-  Creating an optimized production build ...
-✓ Compiled successfully in 3.7s
-  Running TypeScript ...
-components/ink/ink-app.tsx(106,61): error TS2448: Block-scoped variable 'isAdmin' used before its declaration.
-components/ink/ink-app.tsx(106,61): error TS2454: Variable 'isAdmin' is used before being assigned.
-lib/pricing.ts(84,88): error TS2345: Argument of type '{ artistId: string; artistName: string; min: number; max: number; criteria: string[]; source: "default"; }' is not assignable to parameter of type 'ArtistEstimate'.
-  Property 'ruleId' is missing in type '{ artistId: string; artistName: string; min: number; max: number; criteria: string[]; source: "default"; }' but required in type 'ArtistEstimate'.
