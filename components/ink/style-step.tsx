@@ -65,14 +65,8 @@ export function StyleStep({ draft, onDraftChange }: Props) {
                 </span>
                 <span className="flex items-start justify-between gap-1 px-1">
                   <strong className="font-serif text-headline-sm font-semibold leading-tight text-on-surface">{style.name}</strong>
-                  <span
-                    className={`mt-0.5 shrink-0 rounded px-1.5 py-0.5 font-mono text-label-sm ${
-                      isActive ? 'bg-primary-fixed text-primary' : 'bg-surface-container text-on-surface-variant'
                     }`}
-                  >
-                    {style.needle}
-                  </span>
-                </span>
+                  span>
                 <span className="px-1 pb-1 text-body-sm leading-snug text-on-surface-variant">{style.description}</span>
               </button>
             )
