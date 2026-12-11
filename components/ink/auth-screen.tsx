@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { Feather, LogIn, MailCheck, TriangleAlert, UserPlus } from 'lucide-react'
 import { useAuth } from './auth-context'
-import { getSupabase } from '@/lib/supabase'
+import { getMissingSupabaseVars, getSupabase } from '@/lib/supabase'
 
 const inputClass =
   'w-full rounded-lg border border-outline-variant/50 bg-surface-container-low px-4 py-3 text-body-md text-on-surface placeholder:text-outline focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-fixed'
@@ -18,7 +18,7 @@ const slugify = (value: string) =>
 
 export function AuthScreen() {
   const { signIn, signUp, resendConfirmation } = useAuth()
-  const dbReady = getSupabase() !== null
+  const dbReady = getSupabase() !== null; const missingVars = getMissingSupabaseVars()
   const [mode, setMode] = useState<'login' | 'cadastro'>('login')
   const [role, setRole] = useState<'admin' | 'cliente'>('admin')
   const [displayName, setDisplayName] = useState('')
@@ -80,7 +80,7 @@ export function AuthScreen() {
           <div role="alert" className="flex items-start gap-2 rounded-lg bg-error-container px-4 py-3 text-body-sm text-on-error-container">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
             <span>
-              O banco de dados não está conectado a este projeto agora. Conecte o Supabase nas configurações do
+              O banco de dados não está conectado a este projeto agora. Falta configurar: {missingVars.length > 0 ? missingVars.join(', ') : 'as variáveis do Supabase'}. Conecte o Supabase nas configurações do
               projeto (ou publique novamente) para que o login e o cadastro funcionem.
             </span>
           </div>
