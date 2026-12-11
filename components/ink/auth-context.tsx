@@ -128,7 +128,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { error: null }
   }
 
-  const resetPassword = async (email: string) => { const client = getSupabase(); if (!client) return { error: 'Banco de dados não configurado neste ambiente.' }; const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/callback?next=/auth/redefinir-senha` }); if (error) return { error: 'Não foi possível enviar o link de recuperação. Tente novamente.' }; return { error: null }; }; const signOut = async () => {
+  const resetPassword = async (email: string) => { const client = getSupabase(); if (!client) return { error: 'Banco de dados não configurado neste ambiente.' }; const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth/redefinir-senha` }); if (error) return { error: 'Não foi possível enviar o link de recuperação. Tente novamente.' }; return { error: null }; }; const signOut = async () => {
     const client = getSupabase()
     if (!client) return
     await client.auth.signOut()
