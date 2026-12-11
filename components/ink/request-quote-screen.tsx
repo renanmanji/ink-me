@@ -36,7 +36,7 @@ export function RequestQuoteScreen({ draft, projectId, briefing, referenceCount,
     if (!client) return
     ;(async () => {
       const options: Recipient[] = [
-        ...estimates.map((estimate) => ({ id: `est:${estimate.artistId}`, label: estimate.artistName, artistId: estimate.artistId })),
+        ...estimates.map((estimate) => ({ id: `est:${estimate.artistId}`, label: `${estimate.artistName} · Automática${estimate.source === 'default' ? ' (faixa padrão)' : ' (regra do tatuador)'}`, artistId: estimate.artistId })),
         ...manualReview.map((artist) => ({ id: `man:${artist.artistId}`, label: artist.artistName, artistId: artist.artistId })),
       ]
       const { data: links } = await client.from('admin_clients').select('admin_id')
@@ -128,7 +128,7 @@ export function RequestQuoteScreen({ draft, projectId, briefing, referenceCount,
       <section className="flex flex-col gap-4 rounded-xl bg-surface-container-lowest p-4 shadow-md md:p-6">
         <fieldset className="flex flex-col gap-2">
           <legend className="font-mono text-label-sm font-bold uppercase text-primary">Destinatário</legend>
-          {recipients.length === 0 ? (
+          <div className="grid grid-cols-2 gap-2"><button type="button" aria-pressed={Boolean(selected?.startsWith('est:'))} disabled={!recipients.some((r) => r.id.startsWith('est:'))} onClick={() => { const first = recipients.find((r) => r.id.startsWith('est:')); if (first) setSelected(first.id) }} className={`rounded-full border px-4 py-2 text-label-md font-semibold disabled:opacity-40 ${selected?.startsWith('est:') ? 'border-primary bg-primary text-on-primary' : 'border-outline-variant bg-white text-on-surface'}`}>Automática</button><button type="button" aria-pressed={Boolean(selected && !selected.startsWith('est:'))} disabled={!recipients.some((r) => !r.id.startsWith('est:'))} onClick={() => { const first = recipients.find((r) => !r.id.startsWith('est:')); if (first) setSelected(first.id) }} className={`rounded-full border px-4 py-2 text-label-md font-semibold disabled:opacity-40 ${selected && !selected.startsWith('est:') ? 'border-primary bg-primary text-on-primary' : 'border-outline-variant bg-white text-on-surface'}`}>Manual</button></div><p className="text-body-sm text-on-surface-variant">Você pode alternar entre Automática e Manual quantas vezes quiser antes de enviar — nada fica travado.</p>{recipients.length === 0 ? (
             <p className="text-body-sm text-on-surface-variant">
               Vincule-se a um estúdio na aba Orçamentos para solicitar orçamentos.
             </p>
