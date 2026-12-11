@@ -11,7 +11,7 @@ import { ClientsScreen } from './clients-screen'
 import { AppHeader } from './app-header'
 import { BottomNav } from './bottom-nav'
 import { CreateScreen } from './create-screen'
-import { HomeScreen } from './home-screen'
+import { HomeScreen } from './home-screen'; import { AdminHomeScreen, OrdersScreen } from './orders-screen'; import { ProfileScreen } from './profile-screen'
 import { ProjectsScreen } from './projects-screen'
 import { QuoteScreen } from './quote-screen'
 import { ValuesScreen } from './values-screen'
@@ -103,7 +103,7 @@ export function InkApp() {
 
   if (!user) {
     return (
-      <div className="flex min-h-dvh flex-col bg-surface">
+      <div className={`flex min-h-dvh flex-col bg-surface ${isAdmin ? 'admin-theme' : ''}`}> 
         <main className="flex w-full flex-1 flex-col px-4 pt-20 pb-10">
           <div className="mx-auto w-full max-w-6xl">
             <AuthScreen />
@@ -193,18 +193,18 @@ export function InkApp() {
     setReferenceCount(list.length)
   }, [])
 
-  const handleNav = (next: Screen) => (next === 'criar' && screen !== 'criar' ? startNew() : navigate(next))
+  const isAdmin = profile?.role === 'admin'; const handleNav = (next: Screen) => (isAdmin && (next === 'criar' || next === 'orcar' || next === 'projetos') ? navigate('pedidos') : !isAdmin && (next === 'pedidos' || next === 'regras' || next === 'perfil') ? navigate('inicio') : next === 'criar' && screen !== 'criar' ? startNew() : navigate(next))
 
   return (
-    <div className="flex min-h-dvh flex-col bg-surface">
-      <AppHeader screen={screen} onNavigate={handleNav} user={user} onSignOut={handleSignOut} showRules={profile?.role === 'admin'} />
+    <div className={`flex min-h-dvh flex-col bg-surface ${isAdmin ? 'admin-theme' : ''}`}> 
+      <AppHeader screen={screen} onNavigate={handleNav} user={user} onSignOut={handleSignOut} isAdmin={isAdmin} />
       <main className="relative flex w-full flex-1 flex-col pb-24 pt-16 md:pb-12">
         <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pb-10 pt-4 md:px-8 md:pt-8">
           {profile?.role === 'cliente' ? (
-            <ClientsScreen />
+            {screen === 'inicio' && <ClientsScreen />}
           ) : (
             <>
-              {screen === 'inicio' && (
+              {screen === 'inicio' && <AdminHomeScreen onNavigate={handleNav} />}{false && (
                 <HomeScreen
                   draft={draft}
                   draftTitle={draftTitle}
@@ -215,10 +215,10 @@ export function InkApp() {
                   onUseFlash={applyFlash}
                 />
               )}
-              {screen === 'regras' && <RulesScreen />}
+              {screen === 'pedidos' && <OrdersScreen />}{screen === 'regras' && <RulesScreen />}{screen === 'perfil' && <ProfileScreen />}
             </>
           )}
-          {screen === 'projetos' && (
+          {!isAdmin && screen === 'projetos' && (
             <ProjectsScreen
               draft={draft}
               draftTitle={draftTitle}
@@ -228,7 +228,7 @@ export function InkApp() {
               onOpenProject={openProject}
             />
           )}
-          {screen === 'criar' && flow === 'ficha' && (
+          {!isAdmin && screen === 'criar' && flow === 'ficha' && (
             <CreateScreen
               draft={draft}
               step={step}
@@ -292,7 +292,7 @@ export function InkApp() {
           {screen === 'orcar' && <QuoteScreen draft={draft} projectId={activeProjectId} />}
         </div>
       </main>
-      <BottomNav screen={screen} onNavigate={handleNav} showRules={profile?.role === 'admin'} />
+      <BottomNav screen={screen} onNavigate={handleNav} isAdmin={isAdmin} />
     </div>
   )
 }
