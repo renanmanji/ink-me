@@ -151,8 +151,7 @@ export function OrdersScreen({ initialFilter = 'Todos' }: { initialFilter?: stri
           </div>
           <div>
             <h2 className="text-title-md font-bold">Resposta ao cliente</h2>
-            <textarea disabled rows={3} placeholder="A resposta escrita entra quando a coluna artist_response existir no banco." className="mt-2 w-full rounded-2xl border border-outline-variant bg-[#f8f2ef] p-3 text-body-md" />
-            <p className="text-body-sm opacity-70">Estrutura pronta na tela; falta a coluna <code>artist_response</code> em <code>quote_requests</code> para gravar e exibir a resposta. Status e avaliação já gravam normalmente.</p>
+            <ArtistResponseBox order={selected} onSaved={(patch) => { setOrders((prev) => prev.map((o) => o.id === selected.id ? { ...o, ...patch } : o)); setSelected((prev) => prev ? { ...prev, ...patch } : prev); }} />
           </div>
           {message ? <p className="text-body-sm font-semibold text-primary">{message}</p> : null}
         </div>
