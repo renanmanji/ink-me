@@ -1,0 +1,14 @@
+OK nav-icon
+MISS nav-respostas
+MISS response-box
+CHECK-OK square-responder
+CHECK-OK square-manuais
+CHECK-MISS app-respostas
+CHECK-OK app-filter
+CHECK-OK profile-works
+CHECK-MISS clients-works
+CHECK-MISS clients-value
+CHECK-MISS orders-value
+CHECK-OK globals
+CHECK-OK pricing
+CHECK-OK screen-type

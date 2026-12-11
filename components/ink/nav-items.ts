@@ -1,4 +1,4 @@
-import { BookOpen, Calculator, Inbox, Mail, PenTool, ReceiptText, UserRound, WandSparkles, type LucideIcon } from 'lucide-react'
+import { BookOpen, Calculator, Inbox, Mail, MessagesSquare, PenTool, ReceiptText, UserRound, WandSparkles, type LucideIcon } from 'lucide-react'
 import type { Screen } from '@/lib/ink-data'
 
 export type NavItem = { id: Screen; label: string; icon: LucideIcon; badge?: string }
