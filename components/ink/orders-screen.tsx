@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { ArrowLeft, Calculator, Inbox, ReceiptText, UserRound } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
+import { getSupabase } from '@/lib/supabase'
 import { useAuth } from './auth-context'
 import type { Screen } from '@/lib/ink-data'
 import { DEFAULT_ESTIMATE_MAX, DEFAULT_ESTIMATE_MIN } from '@/lib/pricing'
@@ -39,8 +39,8 @@ function useOrders() {
   const [orders, setOrders] = useState<Order[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const load = useCallback(async () => {
-    if (!user) return
+  const supabase = getSupabase(); const load = useCallback(async () => {
+    if (!user || !supabase) { setLoading(false); return }
     setLoading(true)
     const { data, error: queryError } = await supabase
       .from('quote_requests')
@@ -50,7 +50,7 @@ function useOrders() {
     if (queryError) setError(queryError.message)
     else setOrders((data as Order[]) ?? [])
     setLoading(false)
-  }, [user])
+  }, [user, supabase])
   useEffect(() => { void load() }, [load])
   return { orders, setOrders, loading, error, load }
 }
@@ -100,7 +100,7 @@ export function OrdersScreen() {
   const selected = orders.find((order) => order.id === selectedId) ?? null
   const visible = orders.filter((order) => filter === 'Todos' || (filter === 'Manual' ? order.manual_review : filter === 'Automática' ? !order.manual_review : (order.status ?? 'Enviada') === filter))
 
-  async function patch(order: Order, changes: Partial<Order>) {
+  async function patch(order: Order, changes: Partial<Order>) { const supabase = getSupabase(); if (!supabase) { setMessage('Banco indisponível no momento.'); return }
     setSaving(true); setMessage(null)
     const { error: updateError } = await supabase.from('quote_requests').update(changes).eq('id', order.id)
     setSaving(false)
