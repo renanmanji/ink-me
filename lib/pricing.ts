@@ -11,7 +11,7 @@ export type ArtistEstimate = {
   artistName: string
   min: number
   max: number
-  criteria: string[]
+  criteria: string[]; source?: 'rule' | 'default'
   ruleId: string
 }
 
@@ -47,10 +47,10 @@ export function matchRule(rule: QuoteRuleRow, draft: Draft): { match: boolean; m
   return { match: true, manual: false, reason: '' }
 }
 
-export function computeEstimates(
+export const DEFAULT_ESTIMATE_MIN = 200; export const DEFAULT_ESTIMATE_MAX = 1000; export function computeEstimates(
   draft: Draft,
   rules: QuoteRuleRow[],
-  artistNames: Record<string, string>,
+  artistNames: Record<string, string>, artistIds: string[] = [],
 ): EstimateResult {
   const estimates: ArtistEstimate[] = []
   const manualReview: ManualReviewArtist[] = []
@@ -77,11 +77,11 @@ export function computeEstimates(
       rule.complexity === 'qualquer' ? 'Complexidade qualquer' : `Complexidade ${rule.complexity}`,
       rule.color_mode === 'qualquer' ? 'Qualquer cor' : rule.color_mode === 'colorido' ? 'Colorido' : 'Preto e Cinza',
     ]
-    estimates.push({ artistId: rule.artist_id, artistName, min, max, criteria, ruleId: rule.id })
+    estimates.push({ artistId: rule.artist_id, artistName, min, max, criteria, ruleId: rule.id, source: 'rule' })
     seenArtists.add(rule.artist_id)
   }
 
-  estimates.sort((a, b) => a.min - b.min)
+  for (const artistId of artistIds) { if (!seenArtists.has(artistId)) { estimates.push({ artistId, artistName: artistNames[artistId] ?? 'Artista', min: DEFAULT_ESTIMATE_MIN, max: DEFAULT_ESTIMATE_MAX, criteria: ['Faixa padrão do estúdio', 'Qualquer região'], source: 'default' }); seenArtists.add(artistId) } } estimates.sort((a, b) => a.min - b.min)
   return { estimates, manualReview }
 }
 
