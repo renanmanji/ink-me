@@ -1,14 +1,14 @@
 import type { Screen } from '@/lib/ink-data'
-import { navItems } from './nav-items'
+import { adminNavItems, clientNavItems } from './nav-items'
 
 type Props = {
   screen: Screen
   onNavigate: (screen: Screen) => void
-  showRules?: boolean
+  showRules?: boolean; isAdmin?: boolean
 }
 
-export function BottomNav({ screen, onNavigate, showRules = false }: Props) {
-  const items = navItems.filter((item) => item.id !== 'regras' || showRules)
+export function BottomNav({ screen, onNavigate, isAdmin = false }: Props) {
+  const items = isAdmin ? adminNavItems : clientNavItems
   return (
     <nav
       aria-label="Navegação inferior"
