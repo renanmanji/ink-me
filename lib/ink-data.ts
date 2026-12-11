@@ -1,4 +1,4 @@
-export type Screen = 'inicio' | 'projetos' | 'criar' | 'valores' | 'orcar' | 'regras'
+export type Screen = 'inicio' | 'projetos' | 'criar' | 'valores' | 'orcar' | 'regras' | 'pedidos' | 'perfil'
 
 export type TattooStyle =
   | 'Fine line'
@@ -71,7 +71,7 @@ export const screenTitles: Record<Screen, string> = {
   criar: 'Criar',
   valores: 'Valores',
   orcar: 'Orçar',
-  regras: 'Regras',
+  regras: 'Regras', pedidos: 'Pedidos', perfil: 'Perfil',
 }
 
 export type Flash = {
