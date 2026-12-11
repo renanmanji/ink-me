@@ -65,7 +65,7 @@ export function StyleStep({ draft, onDraftChange }: Props) {
                 </span>
                 <span className="flex items-start justify-between gap-1 px-1">
                   <strong className="font-serif text-headline-sm font-semibold leading-tight text-on-surface">{style.name}</strong>
-                    </span>`}
+                    </span>`
                 <span className="px-1 pb-1 text-body-sm leading-snug text-on-surface-variant">{style.description}</span>
               </button>
             )
