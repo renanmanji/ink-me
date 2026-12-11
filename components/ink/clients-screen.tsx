@@ -121,13 +121,13 @@ export function ClientsScreen() {
         )}
       </form>
 
-      <section className="flex flex-col gap-2" aria-label="Meus orçamentos">
-        <h2 className="font-mono text-label-md font-bold uppercase text-on-surface-variant">Meus orçamentos</h2>
+      <section className="flex flex-col gap-2" aria-label="Orçamentos recebidos">
+        <h2 className="font-mono text-label-md font-bold uppercase text-on-surface-variant">Orçamentos recebidos</h2>
         {loading ? (
           <div className="h-16 animate-pulse rounded-xl bg-surface-container-lowest" />
         ) : quotes.length === 0 ? (
           <p className="rounded-xl bg-surface-container-low p-4 text-body-sm text-on-surface-variant">
-            Nenhum orçamento ainda. Gere uma ficha na tela Orçar para começar.
+            Nenhum orçamento ainda. Gere uma ficha na tela Orçar para começar — as respostas do tatuador aparecem aqui.
           </p>
         ) : (
           <ul className="flex flex-col gap-2">
@@ -138,13 +138,13 @@ export function ClientsScreen() {
                     {quote.style} · {quote.place}
                   </span>
                   <span className="font-mono text-label-sm text-on-surface-variant">
-                    {new Date(quote.created_at).toLocaleDateString('pt-BR')} · ~{quote.hours}h
+                    {new Date(quote.created_at).toLocaleDateString('pt-BR')} · ~{quote.hours}h · {quote.status ?? 'Enviada'}
                   </span>
                 </span>
                 <span className="shrink-0 font-mono text-label-md font-bold text-primary">
                   {quote.estimate_min !== null && quote.estimate_max !== null
                     ? `${brl(quote.estimate_min)} — ${brl(quote.estimate_max)}`
-                    : 'Avaliação manual'}
+                    : 'Avaliação manual'}<span className="block text-label-sm font-semibold text-on-surface-variant">{quote.status === 'Respondida' ? 'Resposta do tatuador recebida' : 'Aguardando resposta do tatuador'}</span>
                 </span>
               </li>
             ))}
