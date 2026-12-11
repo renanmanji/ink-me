@@ -1,5 +1,5 @@
-resp idx 10620 10657 11099
-response-box-ok
-selval idx -1 -1
-clients-imports-added
-APP-CTX />       <main className="relative flex w-full flex-1 flex-col pb-24 pt-16 md:pb-12">         <div className="mx-auto flex w-full max-w-6xl flex-col px-4 pb-10 pt-4 md:px-8 md:pt-8">           {profile?.role === 'cliente' ? (             screen === 'inicio' ? <ClientsScreen focusResponses={screen === 'respostas'} /> : null           ) : (             <>               {screen ==
+app-condition ok
+
+ORD-AVAL </p></div>           <div className="rounded-2xl bg-[#f8f2ef] p-4">             <h2 className="text-title-md font-bold">Avaliação do orçamento</h2>             <p className="mb-3 text-body-sm opacity-80">Alterne entre Automática e Manual nos dois sentidos — a escolha é gravada e pode ser revertida a qualquer momento.</p>             <div className="grid grid-cols-2 gap-2">               <button type="button" disabled={saving} aria-pressed={!manual} onClick={() => setEvaluation(selected, false)} className={`rounded-full border px-4 py-2 text-label-md font-semibold disabled:opacity-50 ${!manual ? 'border-primary bg-primary text-on-pri
+
+ORD-EST2 r === 'Manual' ? order.manual_review : filter === 'Automática' ? !order.manual_review : (order.status ?? 'Enviada') === filter))    async function patch(order: Order, changes: { status?: string; manual_review?: boolean; estimate_min?: number; estimate_max?: number }) { const supabase = getSupabase(); if (!supabase) { setMessage('Banco indisponível no momento.'); return }     setSaving(true); setMessage(null)     const { error: updateError } = await supabase.from('quote_requests').update(changes).eq('id', order.id)     setSaving(false)     if (updateError) { setMessage(`Não foi possível salvar: ${updateError.message}`); return }     
