@@ -168,3 +168,49 @@
     animation: none !important;
   }
 }
+
+
+/* Área do tatuador (admin): fundo vermelho bordô sóbrio, cliente mantém o fundo claro. */
+.admin-theme {
+  color-scheme: dark;
+  --surface: #2a0e13;
+  --surface-container-lowest: #3a161d;
+  --surface-container-low: #35131a;
+  --surface-container: #401a21;
+  --surface-container-high: #4a2028;
+  --surface-container-highest: #55262f;
+  --surface-dim: #1f090e;
+  --on-surface: #fbeeea;
+  --on-surface-variant: #e8c7c0;
+  --outline: #c08a84;
+  --outline-variant: #6b343d;
+  --primary: #ff9e97;
+  --primary-container: #7a1f2b;
+  --on-primary: #410005;
+  --secondary-container: #5a2730;
+  --on-secondary-container: #ffe3de;
+  --background: #2a0e13;
+  --foreground: #fbeeea;
+  --card: #3a161d;
+  --card-foreground: #fbeeea;
+  --popover: #3a161d;
+  --popover-foreground: #fbeeea;
+  --secondary: #401a21;
+  --secondary-foreground: #fbeeea;
+  --muted: #401a21;
+  --muted-foreground: #e8c7c0;
+  --accent: #4a2028;
+  --accent-foreground: #fbeeea;
+  --border: #6b343d;
+  --input: #6b343d;
+  background: #2a0e13;
+}
+/* Cards brancos continuam claros e legíveis sobre o bordô. */
+.admin-theme .bg-white { color: #2b1518; }
+.admin-theme .bg-white .text-on-surface,
+.admin-theme .bg-white .text-on-surface-variant { color: #2b1518; }
+.admin-theme .bg-white .text-primary { color: #b50f1d; }
+.admin-theme input,
+.admin-theme textarea,
+.admin-theme select { color: #2b1518; }
+.admin-theme nav { background-color: rgba(42, 14, 19, 0.96); }
