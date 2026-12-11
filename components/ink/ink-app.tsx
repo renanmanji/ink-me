@@ -35,7 +35,7 @@ const initialDraft: Draft = {
 }
 
 export function InkApp() {
-  const { user, loading, signOut, profile } = useAuth()
+  const { user, loading, signOut, profile } = useAuth(); const isAdmin = profile?.role === 'admin'
   const [screen, setScreen] = useState<Screen>('inicio')
   const [draft, setDraft] = useState<Draft>(initialDraft)
   const [step, setStep] = useState(3)
@@ -193,7 +193,7 @@ export function InkApp() {
     setReferenceCount(list.length)
   }, [])
 
-  const isAdmin = profile?.role === 'admin'; const handleNav = (next: Screen) => (isAdmin && (next === 'criar' || next === 'orcar' || next === 'projetos') ? navigate('pedidos') : !isAdmin && (next === 'pedidos' || next === 'regras' || next === 'perfil') ? navigate('inicio') : next === 'criar' && screen !== 'criar' ? startNew() : navigate(next))
+  const handleNav = (next: Screen) => (isAdmin && (next === 'criar' || next === 'orcar' || next === 'projetos') ? navigate('pedidos') : !isAdmin && (next === 'pedidos' || next === 'regras' || next === 'perfil') ? navigate('inicio') : next === 'criar' && screen !== 'criar' ? startNew() : navigate(next))
 
   return (
     <div className={`flex min-h-dvh flex-col bg-surface ${isAdmin ? 'admin-theme' : ''}`}> 
