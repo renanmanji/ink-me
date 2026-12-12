@@ -132,7 +132,7 @@ export function AuthScreen() {
         {mode === 'cadastro' && (
           <div className="flex flex-col gap-1.5">
             <label htmlFor="auth-slug" className="font-mono text-label-sm font-bold uppercase text-primary">
-              Código da sua página (seus clientes usam)
+              {role === 'admin' ? 'Código da sua página (seus clientes usam)' : 'Código do estúdio do seu tatuador (opcional)'}
             </label>
             <div className="flex items-center gap-2">
               <input
