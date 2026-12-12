@@ -6,7 +6,7 @@ function must(s,a,label){if(!s.includes(a)){console.error('ANCHOR MISSING:',labe
 // ---------- clients-screen.tsx ----------
 let c = read('components/ink/clients-screen.tsx');
 if(!c.includes('useRef')){
-  c = c.replace(/import \{([^}]*)\} from 'react';/, (m,g)=>"import {"+g.trim().replace(/,$/,'')+", useRef } from 'react';");
+  c = c.replace(/import \{([^}]*)\} from 'react'/?/, (m,g)=>"import {"+g.trim().replace(/,$/,'')+", useRef } from 'react';");
 }
 must(c,'useRef','useRef import');
 const errAnchor = 'const [error, setError] = useState<string | null>(null);';
