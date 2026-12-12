@@ -25,3 +25,13 @@
 ✓ Generating static pages using 6 workers (5/5) in 5.1s
   Finalizing page optimization ...
   Collecting build traces ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /auth/callback
+└ ○ /auth/redefinir-senha
+
+
+○  (Static)  prerendered as static content
+
