@@ -137,7 +137,7 @@ export function AuthScreen() {
             <div className="flex items-center gap-2">
               <input
                 id="auth-slug"
-                required
+                required={role === 'admin'}
                 value={studioSlug}
                 onChange={(e) => setStudioSlug(slugify(e.target.value))}
                 className={inputClass}
