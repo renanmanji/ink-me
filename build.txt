@@ -8,3 +8,5 @@
   Skipping creating a lockfile at /home/project/.next/lock because we're using WASM bindings
 
   Creating an optimized production build ...
+(node:118) ExperimentalWarning: WASI is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
