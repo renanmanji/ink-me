@@ -2,7 +2,7 @@
 import { displayEstimateForOrder } from '@/lib/pricing'; import { ArtistWorks } from './artist-works';
 
 
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import {useCallback, useEffect, useState, type FormEvent, useRef } from 'react';
 import { Building2, CircleCheck, Send } from 'lucide-react'
 import { brl } from '@/lib/ink-data'
 import { getSupabase, type QuoteRequestRow } from '@/lib/supabase'
@@ -18,6 +18,8 @@ export function ClientsScreen({ focusResponses = false }: { focusResponses?: boo
   const [quotes, setQuotes] = useState<QuoteRequestRow[]>([])
   const [status, setStatus] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [selectedQuote, setSelectedQuote] = useState<QuoteRequestRow | null>(null);
+  const pendingCodeRef = useRef(false);
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(true)
 
@@ -44,38 +46,64 @@ export function ClientsScreen({ focusResponses = false }: { focusResponses?: boo
     loadQuotes()
   }, [loadQuotes])
 
-  const joinStudio = async (event: FormEvent) => {
-    event.preventDefault()
-    const client = getSupabase()
-    if (!client || !user) return
-    setBusy(true)
-    setError(null)
-    setStatus(null)
-    const code = slugifyStub(slug)
-    const { data: foundAdmin, error: findError } = await client
-      .from('profiles')
-      .select('id, display_name, studio_slug')
-      .eq('studio_slug', code)
-      .maybeSingle()
-    if (findError || !foundAdmin) {
-      setError('Nenhuma página de estúdio encontrada com esse código.')
-      setBusy(false)
-      return
+  const joinStudio = async (rawCode?: string) => {
+    const code = normalizeStudioCode(rawCode ?? slug);
+    if (!code) {
+      setError('Digite o código do estúdio do seu tatuador.');
+      return;
     }
-    const { error: linkError } = await client
-      .from('admin_clients')
-      .upsert({ admin_id: foundAdmin.id, client_id: user.id })
-    if (linkError) {
-      setError('Não foi possível vincular sua conta a esse estúdio.')
-      setBusy(false)
-      return
+    if (!user) return;
+    setBusy(true);
+    setError(null);
+    setStatus(null);
+    try {
+      const client = getSupabase();
+      const { data: admins, error: findError } = await client
+        .from('profiles')
+        .select('id, display_name, studio_slug')
+        .eq('role', 'admin')
+        .not('studio_slug', 'is', null);
+      if (findError) throw findError;
+      const foundAdmin = (admins ?? []).find((a) => {
+        const stored = normalizeStudioCode(a.studio_slug ?? '');
+        return stored === code || stored.replace(/[-_]/g, '') === code.replace(/[-_]/g, '');
+      });
+      if (!foundAdmin) {
+        try { localStorage.removeItem('inkme:pendingStudioCode'); } catch {}
+        setError('Código não encontrado. Confira o código do estúdio com o seu tatuador e tente de novo.');
+        return;
+      }
+      // INSERT simples (sem upsert): o upsert exigia permissão de UPDATE em
+      // admin_clients, que não existe nas políticas — por isso o vínculo
+      // sempre falhava. Duplicado (23505) conta como já conectado.
+      const { error: linkError } = await client
+        .from('admin_clients')
+        .insert({ admin_id: foundAdmin.id, client_id: user.id });
+      if (linkError && linkError.code !== '23505') throw linkError;
+      try { localStorage.removeItem('inkme:pendingStudioCode'); } catch {}
+      setAdmin(foundAdmin);
+      setSlug('');
+      setStatus('Você está conectado ao estúdio de ' + (foundAdmin.display_name || 'seu tatuador') + '.');
+      await loadQuotes();
+    } catch (err) {
+      console.error('Erro ao conectar pelo código do estúdio', err);
+      setError('Não foi possível conectar agora. Confira sua internet e tente de novo.');
+    } finally {
+      setBusy(false);
     }
-    setAdmin(foundAdmin as AdminProfile)
-    setStatus(`Você agora acompanha a página de ${foundAdmin.display_name}.`)
-    await refreshProfile()
-    await loadQuotes()
-    setBusy(false)
-  }
+  };
+
+  // Código informado no cadastro: conecta automaticamente após o login.
+  useEffect(() => {
+    if (pendingCodeRef.current || !user || admin) return;
+    let pending = '';
+    try { pending = localStorage.getItem('inkme:pendingStudioCode') ?? ''; } catch {}
+    if (!pending.trim()) return;
+    pendingCodeRef.current = true;
+    setSlug(pending);
+    void joinStudio(pending);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, admin]);
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
@@ -95,7 +123,7 @@ export function ClientsScreen({ focusResponses = false }: { focusResponses?: boo
         </div>
       )}
 
-      <form onSubmit={joinStudio} className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-md md:p-6">
+      <form onSubmit={(event) => { event.preventDefault(); void joinStudio(); }} className="flex flex-col gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-md md:p-6">
         <label htmlFor="client-slug" className="flex items-center gap-2 font-mono text-label-sm font-bold uppercase text-primary">
           <Building2 className="size-4" aria-hidden="true" /> Código do estúdio
         </label>
@@ -125,6 +153,19 @@ export function ClientsScreen({ focusResponses = false }: { focusResponses?: boo
 
       <section className="flex flex-col gap-2" aria-label="{focusResponses ? 'Respostas recebidas' : 'Orçamentos recebidos'}">
         {admin ? <ArtistWorks artistId={admin.id} /> : null}<h2 className="font-mono text-label-md font-bold uppercase text-on-surface-variant">{focusResponses ? 'Respostas recebidas' : 'Orçamentos recebidos'}</h2>
+
+        {selectedQuote && (
+          <div className="relative z-10 mb-4 rounded-2xl border border-[#8a6d3b] bg-[#171310] p-4">
+            <button type="button" onClick={() => setSelectedQuote(null)} className="mb-3 cursor-pointer rounded-full border border-[#8a6d3b] px-4 py-2 text-sm text-[#e8dcc3]">← Voltar</button>
+            <p className="text-xs uppercase tracking-wide text-[#b8a888]">{statusLabel(selectedQuote.status)} · {new Date(selectedQuote.created_at).toLocaleDateString('pt-BR')}</p>
+            <h3 className="mt-1 text-lg font-semibold text-[#f3ead8]">{selectedQuote.style_name || 'Orçamento'}</h3>
+            <p className="mt-1 text-sm text-[#d8cbb8]">{[selectedQuote.palette, selectedQuote.region, selectedQuote.size ? selectedQuote.size + ' cm' : null].filter(Boolean).join(' · ')}</p>
+            <p className="mt-3 text-base font-semibold text-[#e8c87a]">{priceLabel(selectedQuote)}</p>
+            {selectedQuote.needs_in_person ? <p className="mt-1 text-sm text-[#d8cbb8]">Orçamento presencial: o valor final é definido no estúdio.</p> : null}
+            <div className="mt-3 whitespace-pre-wrap rounded-xl bg-[#100d0b] p-3 text-sm leading-relaxed text-[#f3ead8]">{selectedQuote.artist_response?.trim() ? selectedQuote.artist_response : 'O tatuador ainda não escreveu uma resposta para este pedido.'}</div>
+            {selectedQuote.briefing ? <p className="mt-3 whitespace-pre-wrap text-sm text-[#b8a888]">Seu pedido: {selectedQuote.briefing}</p> : null}
+          </div>
+        )}
         {loading ? (
           <div className="h-16 animate-pulse rounded-xl bg-surface-container-lowest" />
         ) : quotes.length === 0 ? (
@@ -134,33 +175,32 @@ export function ClientsScreen({ focusResponses = false }: { focusResponses?: boo
         ) : (
           <ul className="flex flex-col gap-2">
             {quotes.map((quote) => (
-              <li key={quote.id} className="flex items-center justify-between gap-3 rounded-xl bg-surface-container-lowest p-4 shadow-sm">
-                <span className="flex min-w-0 flex-col">
-                  <span className="truncate font-serif text-headline-sm font-semibold text-on-surface">
-                    {quote.style} · {quote.place}
+              <li key={quote.id}>
+                <button type="button" onClick={() => setSelectedQuote(quote)} aria-label="Abrir resposta do orçamento" className="relative z-10 block w-full cursor-pointer rounded-2xl border border-[#3a322a] bg-[#171310] p-4 text-left transition hover:border-[#8a6d3b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c9a45c]">
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="font-semibold text-[#f3ead8]">{quote.style_name || 'Orçamento'}</span>
+                    <span className="text-xs text-[#b8a888]">{statusLabel(quote.status)}</span>
                   </span>
-                  <span className="font-mono text-label-sm text-on-surface-variant">
-                    {new Date(quote.created_at).toLocaleDateString('pt-BR')} · ~{quote.hours}h · {quote.status ?? 'Enviada'}
-                  </span>
-                </span>
-                <span className="shrink-0 font-mono text-label-md font-bold text-primary">
-                  {quote.needs_in_person ? 'Orçamento presencial necessário' : quote.artist_final_value ? brl(quote.artist_final_value) : quote.estimate_min !== null && quote.estimate_max !== null ? brl(displayEstimateForOrder(quote).min) + ' — ' + brl(displayEstimateForOrder(quote).max) : 'Avaliação manual'}<span className="block text-label-sm font-semibold text-on-surface-variant">{quote.status === 'Respondida' ? 'Resposta do tatuador recebida' : 'Aguardando resposta do tatuador'}</span>{quote.artist_response ? <span className="mt-2 block rounded-xl bg-surface-container-low px-3 py-2 text-body-md text-on-surface">{quote.artist_response}</span> : null}
-                </span>
+                  <span className="mt-1 block text-sm text-[#d8cbb8]">{[quote.palette, quote.region, quote.size ? quote.size + ' cm' : null].filter(Boolean).join(' · ')}</span>
+                  <span className="mt-2 block font-semibold text-[#e8c87a]">{priceLabel(quote)}</span>
+                  {quote.artist_response?.trim() ? <span className="mt-2 line-clamp-2 block text-sm text-[#d8cbb8]">{quote.artist_response}</span> : null}
+                  <span className="mt-3 block text-sm font-medium text-[#c9a45c]">Clique para ver a resposta completa ›</span>
+                </button>
               </li>
             ))}
-          </ul>
+            </ul>
         )}
       </section>
     </div>
   )
 }
 
-function slugifyStub(value: string) {
+function normalizeStudioCode(value: string): string {
   return value
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9-]+/g, '-')
-    .replace(/(^-|-$)/g, '')
+    .toLowerCase()
+    .replace(/^@/, '')
+    .replace(/\s+/g, '');
 }

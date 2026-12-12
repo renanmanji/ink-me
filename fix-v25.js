@@ -9,7 +9,7 @@ if(!c.includes('useRef')){
   c = c.replace(/import \{([^}]*)\} from 'react';?/, (m,g)=>"import {"+g.trim().replace(/,$/,'')+", useRef } from 'react';");
 }
 must(c,'useRef','useRef import');
-const errAnchor = 'const [error, setError] = useState<string | null>(null);';
+const errAnchor = 'const [error, setError] = useState<string | null>(null)';
 must(c,errAnchor,'error state');
 c = c.replace(errAnchor, errAnchor + "\n  const [selectedQuote, setSelectedQuote] = useState<QuoteRequestRow | null>(null);\n  const pendingCodeRef = useRef(false);");
 

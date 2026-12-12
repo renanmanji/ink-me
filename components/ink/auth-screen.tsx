@@ -49,7 +49,8 @@ export function AuthScreen() {
         setBusy(false)
         return
       }
-      const result = await signUp(email, password, role, displayName || email.split('@')[0], slugify(studioSlug))
+      const result = if (role === 'cliente' && studioSlug.trim()) { try { localStorage.setItem('inkme:pendingStudioCode', studioSlug.trim()); } catch {} }
+      await signUp(email, password, role, displayName || email.split('@')[0], slugify(studioSlug))
       if (result.error) setError(result.error)
       else if (role === 'admin') setNotice('Conta criada! Confirme seu e-mail (verifique o spam) e faça login para ativar sua página.')
       else setNotice('Conta criada! Confirme seu e-mail (verifique o spam) e faça login.')
@@ -128,7 +129,7 @@ export function AuthScreen() {
             />
           </div>
         )}
-        {mode === 'cadastro' && role === 'admin' && (
+        {mode === 'cadastro' && (
           <div className="flex flex-col gap-1.5">
             <label htmlFor="auth-slug" className="font-mono text-label-sm font-bold uppercase text-primary">
               Código da sua página (seus clientes usam)
