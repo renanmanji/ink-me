@@ -58,6 +58,7 @@ export function ClientsScreen({ focusResponses = false }: { focusResponses?: boo
     setStatus(null);
     try {
       const client = getSupabase();
+      if (!client) throw new Error('Supabase não configurado');
       const { data: admins, error: findError } = await client
         .from('profiles')
         .select('id, display_name, studio_slug')
@@ -158,8 +159,8 @@ export function ClientsScreen({ focusResponses = false }: { focusResponses?: boo
           <div className="relative z-10 mb-4 rounded-2xl border border-[#8a6d3b] bg-[#171310] p-4">
             <button type="button" onClick={() => setSelectedQuote(null)} className="mb-3 cursor-pointer rounded-full border border-[#8a6d3b] px-4 py-2 text-sm text-[#e8dcc3]">← Voltar</button>
             <p className="text-xs uppercase tracking-wide text-[#b8a888]">{statusLabel(selectedQuote.status)} · {new Date(selectedQuote.created_at).toLocaleDateString('pt-BR')}</p>
-            <h3 className="mt-1 text-lg font-semibold text-[#f3ead8]">{selectedQuote.style_name || 'Orçamento'}</h3>
-            <p className="mt-1 text-sm text-[#d8cbb8]">{[selectedQuote.palette, selectedQuote.region, selectedQuote.size ? selectedQuote.size + ' cm' : null].filter(Boolean).join(' · ')}</p>
+            <h3 className="mt-1 text-lg font-semibold text-[#f3ead8]">{selectedQuote.style || 'Orçamento'}</h3>
+            <p className="mt-1 text-sm text-[#d8cbb8]">{[selectedQuote.color, selectedQuote.place, selectedQuote.size ? selectedQuote.size + ' cm' : null].filter(Boolean).join(' · ')}</p>
             <p className="mt-3 text-base font-semibold text-[#e8c87a]">{priceLabel(selectedQuote)}</p>
             {selectedQuote.needs_in_person ? <p className="mt-1 text-sm text-[#d8cbb8]">Orçamento presencial: o valor final é definido no estúdio.</p> : null}
             <div className="mt-3 whitespace-pre-wrap rounded-xl bg-[#100d0b] p-3 text-sm leading-relaxed text-[#f3ead8]">{selectedQuote.artist_response?.trim() ? selectedQuote.artist_response : 'O tatuador ainda não escreveu uma resposta para este pedido.'}</div>
@@ -178,10 +179,10 @@ export function ClientsScreen({ focusResponses = false }: { focusResponses?: boo
               <li key={quote.id}>
                 <button type="button" onClick={() => setSelectedQuote(quote)} aria-label="Abrir resposta do orçamento" className="relative z-10 block w-full cursor-pointer rounded-2xl border border-[#3a322a] bg-[#171310] p-4 text-left transition hover:border-[#8a6d3b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#c9a45c]">
                   <span className="flex items-center justify-between gap-3">
-                    <span className="font-semibold text-[#f3ead8]">{quote.style_name || 'Orçamento'}</span>
+                    <span className="font-semibold text-[#f3ead8]">{quote.style || 'Orçamento'}</span>
                     <span className="text-xs text-[#b8a888]">{statusLabel(quote.status)}</span>
                   </span>
-                  <span className="mt-1 block text-sm text-[#d8cbb8]">{[quote.palette, quote.region, quote.size ? quote.size + ' cm' : null].filter(Boolean).join(' · ')}</span>
+                  <span className="mt-1 block text-sm text-[#d8cbb8]">{[quote.color, quote.place, quote.size ? quote.size + ' cm' : null].filter(Boolean).join(' · ')}</span>
                   <span className="mt-2 block font-semibold text-[#e8c87a]">{priceLabel(quote)}</span>
                   {quote.artist_response?.trim() ? <span className="mt-2 line-clamp-2 block text-sm text-[#d8cbb8]">{quote.artist_response}</span> : null}
                   <span className="mt-3 block text-sm font-medium text-[#c9a45c]">Clique para ver a resposta completa ›</span>
@@ -203,4 +204,23 @@ function normalizeStudioCode(value: string): string {
     .toLowerCase()
     .replace(/^@/, '')
     .replace(/\s+/g, '');
+}
+
+
+function formatBRL(value: number): string {
+  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function priceLabel(quote: QuoteRequestRow): string {
+  if (quote.needs_in_person) return 'Orçamento presencial';
+  if (quote.artist_final_value != null) return 'Valor definido: ' + formatBRL(Number(quote.artist_final_value));
+  if (quote.estimate_min != null && quote.estimate_max != null) {
+    return 'Estimativa: ' + formatBRL(Number(quote.estimate_min)) + ' a ' + formatBRL(Number(quote.estimate_max));
+  }
+  return 'Aguardando valor do tatuador';
+}
+
+function statusLabel(status: string | null | undefined): string {
+  if (!status) return 'Enviada';
+  return status;
 }
